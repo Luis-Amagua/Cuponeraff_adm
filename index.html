@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cuponeraff | Administración</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--orange:#f47721;--orange-dark:#df5e0c;--cream:#fff7ef;--ink:#252525;--muted:#777;--line:#f0e5dc;--green:#198754;--red:#e64a38;--blue:#2868a8}
+*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#fff;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.nav{width:100%;max-width:1180px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;flex-direction:column;line-height:1}
+.logo{font-size:24px;font-weight:950;letter-spacing:-1.5px;color:var(--ink)}
+.logo .offword{color:var(--orange)}
+.tagline{font-size:8px;font-weight:850;letter-spacing:1px;color:#8b6b57;margin-top:3px;text-transform:lowercase}
+.tagline b{color:var(--orange-dark)}
+.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--orange);color:white;font-weight:800;font-size:13px}
+.btn:hover{background:var(--orange-dark)}
+.btn.secondary{background:#fff0e4;color:var(--orange-dark)}
+.btn.green{background:var(--green)}
+.btn.red{background:var(--red)}
+.btn.small{padding:7px 10px;font-size:11px}
+.linkbtn{border:0;background:none;color:var(--orange-dark);font-weight:800;cursor:pointer}
+.container{width:100%;max-width:1180px;margin:auto;padding:20px 16px}
+footer{background:#24211f;color:white;padding:20px 16px;margin-top:40px}
+.footerin{max-width:1136px;margin:auto;display:flex;justify-content:space-between;gap:12px;flex-direction:column;align-items:flex-start}
+.footerin p{font-size:11px;color:#c9c2bd;margin:0}
+.hidden{display:none!important}
+.view{min-height:60vh}
+.panel{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1b130b08;padding:16px}
+.panel h2{margin:0 0 4px;font-size:18px}
+.sub{font-size:12px;color:var(--muted);margin:0 0 14px}
+.grid2{display:grid;grid-template-columns:1fr;gap:12px}
+.grid3{display:grid;grid-template-columns:1fr;gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.metric{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1b130b08;padding:12px}
+.metric strong{font-size:24px;display:block;margin-top:4px}
+.metric span{font-size:11px;color:var(--muted)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{border:1px solid var(--line);background:white;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer}
+.chip.active,.chip:hover{background:var(--orange);border-color:var(--orange);color:white}
+.formrow{display:grid;gap:5px;margin:10px 0}
+.formrow label{font-size:11px;font-weight:800}
+.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;background:white;font-size:13px}
+.field:focus{border-color:var(--orange)}
+.authbox{width:100%;max-width:420px;margin:40px auto;padding:0 12px}
+.authbox .panel{padding:20px}
+.authhead{text-align:center;margin-bottom:15px}
+.authhead h2{margin:10px 0 3px;font-size:20px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:11px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:#806c5c;background:#fffaf6;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
+.modalback{position:fixed;inset:0;background:#17120fc9;z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+.modalback.show{display:flex}
+.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:580px;max-height:85vh;overflow-y:auto;position:relative}
+.x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:24px;color:#777;cursor:pointer;line-height:1}
+.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#24211f;color:white;padding:10px 14px;border-radius:10px;z-index:50;font-size:11px;box-shadow:0 6px 20px #0003;display:none}
+.toast.show{display:block}
+.eyebrow{color:var(--orange-dark);font-size:10px;letter-spacing:1.2px;font-weight:900;text-transform:uppercase}
+.password-wrapper{position:relative;display:flex;align-items:center}
+.password-wrapper input{padding-right:38px}
+.toggle-password{position:absolute;right:10px;background:none;border:0;cursor:pointer;font-size:15px;color:var(--muted);padding:4px}
+.toggle-password:hover{color:var(--ink)}
+
+/* Gráficos */
+.chartbox{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px;background:#fff}
+.chartbox h3{margin:0 0 2px;font-size:14px}
+.hbar-row{display:grid;grid-template-columns:minmax(90px,36%) 1fr 34px;gap:8px;align-items:center;margin:8px 0;font-size:11px}
+.hbar-label{font-weight:700;color:#4a3f37;line-height:1.25;word-break:break-word}
+.hbar-track{background:#f6eee7;border-radius:6px;height:16px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:6px}
+.hbar-val{font-weight:900;text-align:right}
+.hbar-pair{display:grid;gap:3px}
+.hbar-val.two{line-height:19px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:10.5px;color:#5f5751}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.chart-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px;background:#fffaf6;border:1px dashed #f0c6a5;border-radius:10px}
+.chartsvg{width:100%;height:auto;display:block}
+
+@media(min-width:769px){
+  .grid2{grid-template-columns:1fr 1fr;gap:16px}
+  .grid3{grid-template-columns:repeat(3,1fr);gap:13px}
+  .grid4{grid-template-columns:repeat(4,1fr);gap:13px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="nav">
+    <div class="brand">
+      <span class="logo"><span>Cuponera</span><span class="offword">ff</span><span class="offword">.</span></span>
+      <span class="tagline">panel de <b>administración</b></span>
+    </div>
+    <div id="adminNavRight" class="hidden">
+      <button class="btn small red" onclick="logout()">Cerrar sesión</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- LOGIN DE ADMINISTRADOR (Se muestra por defecto) -->
+  <section id="adminLoginView" class="view">
+    <div class="container">
+      <div class="authbox">
+        <div class="panel">
+          <div class="authhead">
+            <div class="brand" style="align-items:center">
+              <div class="logo"><span>Cuponera</span><span class="offword">ff</span><span class="offword">.</span></div>
+            </div>
+            <h2>Acceso Administrador</h2>
+            <p class="sub">Ingresa las credenciales de control central.</p>
+          </div>
+          <form onsubmit="adminLogin(event)">
+            <div class="formrow"><label>Usuario</label><input class="field" id="adminUser" required placeholder="Usuario admin"></div>
+            <div class="formrow">
+              <label>Contraseña</label>
+              <div class="password-wrapper">
+                <input class="field" id="adminPass" type="password" required placeholder="Contraseña">
+                <button type="button" class="toggle-password" onclick="togglePasswordVisibility('adminPass', this)">👁️</button>
+              </div>
+            </div>
+            <div id="adminLoginErr" class="field-error" style="display:none;color:var(--red);font-size:11px;margin-bottom:8px">Credenciales incorrectas.</div>
+            <button class="btn" style="width:100%;margin-top:10px">Ingresar al Sistema</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- VISTA PRINCIPAL DE ADMINISTRACIÓN -->
+  <section id="adminView" class="view hidden">
+    <div class="container">
+      <div class="sectionhead">
+        <div>
+          <div class="eyebrow">Control central</div>
+          <h2>Administración Cuponeraff</h2>
+          <p class="sub">Gestión general, creación/edición de comercios y aprobación de pagos.</p>
+        </div>
+      </div>
+      <div class="tabs" style="margin-top:20px">
+        <button class="chip active" onclick="adminTab('summary',this)">Resumen General</button>
+        <button class="chip" onclick="adminTab('scans',this)">Lecturas y validaciones</button>
+        <button class="chip" onclick="adminTab('coupons',this)">Todos los cupones</button>
+        <button class="chip" onclick="adminTab('merchants',this)">Comercios</button>
+        <button class="chip" onclick="adminTab('requests',this)">Solicitudes de comercios</button>
+        <button class="chip" onclick="adminTab('createMerchant',this)">+ Crear Comercio</button>
+        <button class="chip" onclick="adminTab('clientPayments',this)">Aprobar Pagos Clientes</button>
+        <button class="chip" onclick="adminTab('addPromotion',this)">Agregar Promoción</button>
+      </div>
+      <div class="panel" id="adminContent"></div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="footerin">
+    <div class="brand">
+      <div class="logo" style="color:white">Cuponera<span style="color:#ff9a52">ff.</span></div>
+      <div class="tagline" style="color:#e9c8ad">descubre · ahorra · disfruta</div>
+    </div>
+    <p>© 2026 Cuponeraff · Panel de Administración Seguro</p>
+  </div>
+</footer>
+
+<!-- MODAL EDICIÓN Y REGISTRO ADMINISTRATIVO DE COMERCIO -->
+<div class="modalback" id="adminMerchantEditModal">
+  <div class="modal">
+    <button class="x" onclick="closeAdminMerchantModal()" aria-label="Cerrar">×</button>
+    <div class="eyebrow">Gestión Administrativa</div>
+    <h2>Registrar / Editar Comercio</h2>
+    <p class="sub">Revisa la información enviada, ajusta las coordenadas (latitud/longitud) para el mapa y aprueba.</p>
+    <form onsubmit="saveMerchantFromAdmin(event)">
+      <input type="hidden" id="editReqId">
+      <div class="grid2">
+        <div class="formrow"><label>ID del comercio (Bloqueado)</label><input class="field" id="editMerchId" readonly style="background:#f5f5f5;color:#666"></div>
+        <div class="formrow"><label>Nombre del comercio</label><input class="field" id="editMerchName" required></div>
+      </div>
+      <div class="grid2">
+        <div class="formrow"><label>Usuario de acceso</label><input class="field" id="editMerchUser" required></div>
+        <div class="formrow"><label>Contraseña inicial (Bloqueada)</label><input class="field" id="editMerchPass" type="text" readonly style="background:#f5f5f5;color:#666"></div>
+      </div>
+      <div class="formrow"><label>Sucursal / Dirección corta</label><input class="field" id="editMerchBranch" required></div>
+      <div class="grid2">
+        <div class="formrow"><label>Latitud (Ej. -0.1742)</label><input class="field" id="editMerchLat" type="number" step="any" required value="-0.1742"></div>
+        <div class="formrow"><label>Longitud (Ej. -78.4845)</label><input class="field" id="editMerchLng" type="number" step="any" required value="-78.4845"></div>
+      </div>
+      <button class="btn green" style="width:100%;margin-top:15px">Aprobar, guardar y registrar comercio</button>
+    </form>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://xx.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_';
+const _supabase = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true }, db: { schema: 'public' } }) : null;
+
+const DEMO = { admin: { user: 'admin', pass: 'admin' } };
+let currentUser = null;
+let globalCouponsStorage = [];
+let offers = [];
+
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]))}
+function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),3500)}
+
+function formatEcuadorDate(isoString) {
+  if (!isoString) return '';
+  return new Date(isoString).toLocaleString('es-EC', { timeZone: 'America/Guayaquil', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+}
+
+function translateResult(res) {
+  const map = {
+    'READ_VALID': 'Lectura válida (Pendiente)',
+    'REDEEMED': 'Canje confirmado',
+    'NOT_FOUND': 'Código no encontrado',
+    'WRONG_MERCHANT': 'Cupón de otro comercio',
+    'ALREADY_REDEEMED': 'Cupón ya canjeado',
+    'EXPIRED': 'Cupón vencido'
+  };
+  return map[res] || res;
+}
+
+const CHART_COLORS=['#f47721','#2868a8','#198754','#8e44ad','#e64a38','#d4a017','#17a2b8','#6c757d'];
+function chartColor(i){return CHART_COLORS[i%CHART_COLORS.length]}
+
+function ecDayKey(v){
+  const d=new Date(v);
+  if(isNaN(d))return '';
+  return d.toLocaleDateString('en-CA',{timeZone:'America/Guayaquil'});
+}
+function redeemedDate(c,events){
+  const r=c.redeemed_at||c.redeemedAt;
+  if(r)return r;
+  const e=(events||[]).find(x=>x.result==='REDEEMED'&&x.coupon_id===c.id);
+  return e?e.at:(c.created_at||c.createdAt);
+}
+function emptyChart(msg){return '<div class="chart-empty">'+esc(msg||'Aún no hay datos para mostrar.')+'</div>'}
+function legendHTML(entries){
+  return '<div class="legend">'+entries.map(e=>'<span><i style="background:'+e.color+'"></i>'+esc(e.name)+'</span>').join('')+'</div>';
+}
+function hBarChart(items){
+  if(!items.length||items.every(i=>!i.value))return emptyChart('Aún no hay canjes confirmados para mostrar.');
+  const max=Math.max(...items.map(i=>i.value),1);
+  return '<div>'+items.map(i=>'<div class="hbar-row"><div class="hbar-label">'+esc(i.label)+'</div><div class="hbar-track"><div class="hbar-fill" style="width:'+(i.value/max*100).toFixed(1)+'%;background:'+i.color+(i.value>0?';min-width:3px':'')+'"></div></div><div class="hbar-val">'+i.value+'</div></div>').join('')+'</div>';
+}
+function pairBarChart(items,nameA,colorA,nameB,colorB){
+  if(!items.length||items.every(i=>!i.a&&!i.b))return emptyChart('Aún no hay cupones emitidos para mostrar.');
+  const max=Math.max(...items.map(i=>Math.max(i.a,i.b)),1);
+  const bar=(v,c)=>'<div class="hbar-track"><div class="hbar-fill" style="width:'+(v/max*100).toFixed(1)+'%;background:'+c+(v>0?';min-width:3px':'')+'"></div></div>';
+  return '<div>'+items.map(i=>'<div class="hbar-row"><div class="hbar-label">'+esc(i.label)+'</div><div class="hbar-pair">'+bar(i.a,colorA)+bar(i.b,colorB)+'</div><div class="hbar-val two">'+i.a+'<br>'+i.b+'</div></div>').join('')+'</div>'
+    +legendHTML([{name:nameA,color:colorA},{name:nameB,color:colorB}]);
+}
+function buildDailySeries(items,names){
+  const MS=864e5, todayKey=ecDayKey(Date.now());
+  const rows=items.map(i=>({dk:ecDayKey(i.at),key:i.key})).filter(i=>i.dk);
+  let n=7;
+  if(rows.length){
+    const first=rows.map(i=>i.dk).sort()[0];
+    const diff=Math.round((Date.parse(todayKey+'T00:00:00Z')-Date.parse(first+'T00:00:00Z'))/MS);
+    n=Math.min(30,Math.max(7,diff+1));
+  }
+  const dayKeys=[];
+  for(let i=n-1;i>=0;i--)dayKeys.push(ecDayKey(Date.now()-i*MS));
+  const series=names.map((name,idx)=>({name,color:chartColor(idx),values:dayKeys.map(dk=>rows.filter(r=>r.dk===dk&&r.key===name).length)}));
+  return {dayKeys,series};
+}
+function stackedDailyChart(dayKeys,series){
+  const n=dayKeys.length;
+  const totals=dayKeys.map((_,i)=>series.reduce((sum,x)=>sum+x.values[i],0));
+  if(!totals.some(t=>t>0))return emptyChart('Aún no hay canjes confirmados para mostrar en el tiempo.');
+  const W=640,H=250,pl=34,pr=8,pt=10,pb=30;
+  const maxT=Math.max(...totals);
+  const step=Math.max(1,Math.ceil(maxT/4));
+  const yMax=Math.ceil(maxT/step)*step;
+  const iw=W-pl-pr, ih=H-pt-pb, bw=iw/n, barW=Math.min(34,bw*0.68);
+  const fmt=dk=>dk.slice(8)+'/'+dk.slice(5,7);
+  let g='';
+  for(let v=0;v<=yMax;v+=step){
+    const y=pt+ih-(v/yMax)*ih;
+    g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#f0e5dc"/><text x="'+(pl-6)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#806c5c">'+v+'</text>';
+  }
+  const every=Math.max(1,Math.ceil(n/10));
+  dayKeys.forEach((dk,i)=>{
+    const cx=pl+bw*i+bw/2;
+    let acc=0;
+    series.forEach(sr=>{
+      const v=sr.values[i];
+      if(!v)return;
+      const h=(v/yMax)*ih, y=pt+ih-((acc+v)/yMax)*ih;
+      acc+=v;
+      g+='<rect x="'+(cx-barW/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+sr.color+'" rx="2"><title>'+esc(sr.name)+': '+v+' canje(s) · '+fmt(dk)+'</title></rect>';
+    });
+    if((n-1-i)%every===0)g+='<text x="'+cx.toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#806c5c">'+fmt(dk)+'</text>';
+  });
+  return '<svg class="chartsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cupones canjeados por día">'+g+'</svg>'+legendHTML(series.map(x=>({name:x.name,color:x.color})))+'<p class="codehint" style="margin-bottom:0">Últimos '+n+' días</p>';
+}
+
+function togglePasswordVisibility(inputId, btnEl) {
+  const input = document.getElementById(inputId);
+  if (!input) return;
+  if (input.type === 'password') { input.type = 'text'; btnEl.textContent = '🙈'; }
+  else { input.type = 'password'; btnEl.textContent = '👁️'; }
+}
+
+function adminLogin(e){
+  e.preventDefault();
+  const u = document.getElementById('adminUser').value;
+  const p = document.getElementById('adminPass').value;
+  const errBox = document.getElementById('adminLoginErr');
+  
+  if(u !== DEMO.admin.user || p !== DEMO.admin.pass){
+    if(errBox) errBox.style.display = 'block';
+    return;
+  }
+  if(errBox) errBox.style.display = 'none';
+  
+  currentUser = { role: 'admin', user: 'admin' };
+  document.getElementById('adminNavRight').classList.remove('hidden');
+  showView('admin');
+  toast('Bienvenido al panel de administración');
+}
+
+function logout(){
+  currentUser = null;
+  document.getElementById('adminNavRight').classList.add('hidden');
+  showView('adminLogin');
+  toast('Sesión cerrada');
+}
+
+function showView(name){
+  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
+  const el=document.getElementById(name+'View');
+  if(el)el.classList.remove('hidden');
+  window.scrollTo({top:0,behavior:'smooth'});
+  if(name==='admin') renderAdmin('summary');
+}
+
+function adminSummaryHTML(coupons, events, merchants){
+  const redeemedAll = coupons.filter(c => c.status === 'REDEEMED');
+
+  const nameById = {};
+  offers.forEach(o => { nameById[o.merchantId] = o.shop; });
+  merchants.forEach(m => { nameById[m.id] = m.name; });
+  coupons.forEach(c => { if(c.merchant_id && !nameById[c.merchant_id]) nameById[c.merchant_id] = c.merchant || c.merchant_id; });
+
+  const stats = Object.keys(nameById).map(id => ({
+    id, name: nameById[id],
+    issued: coupons.filter(c => c.merchant_id === id).length,
+    redeemed: coupons.filter(c => c.merchant_id === id && c.status === 'REDEEMED').length
+  })).sort((a,b) => b.redeemed - a.redeemed || b.issued - a.issued || a.name.localeCompare(b.name));
+
+  const TOP = 8;
+  const top = stats.slice(0, TOP), rest = stats.slice(TOP);
+  const topIds = new Set(top.map(x => x.id));
+  const note = rest.length ? `<p class="codehint" style="margin-bottom:0">Se muestran los ${TOP} comercios con más canjes.</p>` : '';
+
+  const rankItems = top.map((x,i) => ({ label:x.name, value:x.redeemed, color:chartColor(i) }));
+  const pairItems = top.map(x => ({ label:x.name, a:x.issued, b:x.redeemed }));
+  const dailyNames = top.map(x => x.name).concat(rest.length ? ['Otros'] : []);
+  const daily = buildDailySeries(redeemedAll.map(c => ({ at:redeemedDate(c, events), key: topIds.has(c.merchant_id) ? nameById[c.merchant_id] : 'Otros' })), dailyNames);
+
+  return `
+    <h2>Resumen General</h2>
+    <p class="sub">Panorama de todos los comercios de Cuponeraff.</p>
+    <div class="grid3">
+      <div class="metric"><span>Cupones emitidos</span><strong>${coupons.length}</strong></div>
+      <div class="metric"><span>Canjes confirmados</span><strong>${redeemedAll.length}</strong></div>
+      <div class="metric"><span>Lecturas</span><strong>${events.length}</strong></div>
+    </div>
+    <div class="chartbox">
+      <h3>1. ¿Qué comercio canjea más cupones?</h3>
+      <p class="sub">Ranking de comercios por cupones canjeados.</p>
+      ${hBarChart(rankItems)}${note}
+    </div>
+    <div class="chartbox">
+      <h3>2. ¿Cómo evolucionan los canjes en el tiempo?</h3>
+      <p class="sub">Canjes por día; cada color es un comercio.</p>
+      ${stackedDailyChart(daily.dayKeys, daily.series)}
+    </div>
+    <div class="chartbox">
+      <h3>3. Cupones emitidos vs. canjeados por comercio</h3>
+      <p class="sub">Compara cuántos cupones se solicitan y cuántos realmente se canjean.</p>
+      ${pairBarChart(pairItems, 'Emitidos', '#2868a8', 'Canjeados', '#f47721')}${note}
+    </div>
+  `;
+}
+
+async function renderAdmin(tab){
+  let coupons = [], events = [], merchantRequests = [], merchants = [], users = [];
+  if(_supabase) {
+    try {
+      const r1 = await _supabase.from('coupons').select('*'); if(r1.data) coupons = r1.data;
+      const r2 = await _supabase.from('events').select('*'); if(r2.data) events = r2.data;
+      const r3 = await _supabase.from('merchant_requests').select('*'); if(r3.data) merchantRequests = r3.data;
+      const r4 = await _supabase.from('merchants').select('*'); if(r4.data) merchants = r4.data;
+      const r5 = await _supabase.from('users').select('*'); if(r5.data) users = r5.data;
+      const r6 = await _supabase.from('promotions').select('*'); if(r6.data) offers = r6.data;
+    } catch(e){}
+  }
+
+  const buttons=document.querySelectorAll('#adminView .tabs .chip');
+  buttons.forEach(b=>b.classList.toggle('active',
+    (tab==='summary'&&b.textContent.includes('Resumen General'))||
+    (tab==='scans'&&b.textContent.includes('Lecturas'))||
+    (tab==='coupons'&&b.textContent.includes('cupones'))||
+    (tab==='merchants'&&b.textContent.includes('Comercios'))||
+    (tab==='requests'&&b.textContent.includes('Solicitudes'))||
+    (tab==='createMerchant'&&b.textContent.includes('Crear Comercio'))||
+    (tab==='clientPayments'&&b.textContent.includes('Aprobar Pagos'))||
+    (tab==='addPromotion'&&b.textContent.includes('Agregar Promoción'))
+  ));
+
+  const el=document.getElementById('adminContent');
+  if(tab==='summary'){
+    el.innerHTML=adminSummaryHTML(coupons,events,merchants);
+  }else if(tab==='scans'){
+    el.innerHTML='<h2>Registro global de lecturas</h2><div class="tablewrap"><table><thead><tr><th>Fecha Ecuador</th><th>Comercio</th><th>Usuario</th><th>Resultado</th></tr></thead><tbody>'+events.map(x=>`<tr><td>${formatEcuadorDate(x.at)}</td><td>${esc(x.merchant)}</td><td>${esc(x.actor)}</td><td>${translateResult(x.result)}</td></tr>`).join('')+'</tbody></table></div>';
+  }else if(tab==='coupons'){
+    el.innerHTML='<h2>Todos los cupones</h2><div class="tablewrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Comercio</th><th>Estado</th></tr></thead><tbody>'+coupons.map(c=>`<tr><td>${esc(c.short_code)}</td><td>${esc(c.client)}</td><td>${esc(c.merchant)}</td><td>${c.status}</td></tr>`).join('')+'</tbody></table></div>';
+  }else if(tab==='merchants'){
+    el.innerHTML='<h2>Comercios registrados</h2><div class="tablewrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Sucursal</th><th>Ubicación (Lat, Lng)</th></tr></thead><tbody>'+merchants.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.username)}</td><td>${esc(m.branch||'Principal')}</td><td>${m.lat||'-0.1742'}, ${m.lng||'-78.4845'}</td></tr>`).join('')+'</tbody></table></div>';
+  }else if(tab==='requests'){
+    const pendingReqs = merchantRequests.filter(r => !r.status || r.status.toUpperCase() === 'PENDIENTE');
+    el.innerHTML='<h2>Solicitudes de comercios socios</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Comercio</th><th>Correo</th><th>Celular</th><th>Acción</th></tr></thead><tbody>'+(pendingReqs.length ? pendingReqs.map(r=>`<tr><td>${formatEcuadorDate(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td><button class="btn small" onclick="openAdminMerchantModal('${r.id}','${esc(r.name)}','${esc(r.address)}')">Editar y Registrar Comercio</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center">No hay solicitudes pendientes.</td></tr>')+'</tbody></table></div>';
+  }else if(tab==='createMerchant'){
+    el.innerHTML=`
+      <h2>Crear comercio manualmente</h2>
+      <p class="sub">Registra un comercio en el sistema. El ID y la contraseña se generan automáticamente.</p>
+      <form onsubmit="adminCreateMerchantDirect(event)">
+        <div class="grid2">
+          <div class="formrow"><label>ID Único (Automático)</label><input class="field" id="directMerchId" value="Cargando..." readonly style="background-color: #f1f5f9; cursor: not-allowed; font-weight: bold;"></div>
+          <div class="formrow"><label>Nombre del comercio</label><input class="field" id="directMerchName" placeholder="Ej. Don Burger" required></div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>Usuario de acceso</label><input class="field" id="directMerchUser" placeholder="Ej. donburger" required></div>
+          <div class="formrow"><label>Contraseña (Predeterminada)</label><input class="field" id="directMerchPass" type="text" value="comercio123" readonly style="background-color: #f1f5f9; cursor: not-allowed;"></div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>Categoría</label>
+            <select class="field" id="directMerchCategory" required>
+              <option value="" disabled selected>-- Elige una categoría --</option>
+              <option value="🍔 Hamburguesas">🍔 Hamburguesas</option>
+              <option value="🍕 Pizza">🍕 Pizza</option>
+              <option value="☕ Cafetería">☕ Cafetería</option>
+              <option value="🍰 Repostería">🍰 Repostería</option>
+              <option value="🥩 Carnes y Asados">🥩 Carnes y Asados</option>
+            </select>
+          </div>
+          <div class="formrow"><label>Sucursal / Zona</label><input class="field" id="directMerchBranch" placeholder="Ej. La Carolina" required></div>
+        </div>
+        <div class="formrow"><label>Dirección física (Calles)</label><input class="field" id="directMerchAddress" placeholder="Ej. Av. Shyris y NNUU" required></div>
+        <div class="grid2">
+          <div class="formrow"><label>Latitud</label><input class="field" id="directMerchLat" type="number" step="any" required value="-0.1742"></div>
+          <div class="formrow"><label>Longitud</label><input class="field" id="directMerchLng" type="number" step="any" required value="-78.4845"></div>
+        </div>
+        <button class="btn green" style="margin-top:10px;width:100%">Guardar comercio en Supabase</button>
+      </form>
+    `;
+    (async () => {
+      let nextId = 'm1';
+      if(_supabase) {
+        try {
+          const { data } = await _supabase.from('merchants').select('id');
+          if(data && data.length > 0) {
+            const maxNum = data.reduce((max, m) => {
+              if (!m.id) return max;
+              const match = m.id.match(/^m(\d+)$/i);
+              return match ? Math.max(max, parseInt(match[1], 10)) : max;
+            }, 0);
+            nextId = 'm' + (maxNum + 1);
+          }
+        } catch(err) {}
+      }
+      const idField = document.getElementById('directMerchId');
+      if(idField) idField.value = nextId;
+    })();
+  }else if(tab==='clientPayments'){
+    const pendingClients = users.filter(u => u.plan !== 'free' && u.status === 'pendiente_pago');
+    el.innerHTML=`
+      <h2>Aprobación de pagos de clientes</h2>
+      <p class="sub">Revisa los 4 dígitos del comprobante del Banco Pichincha y aprueba la cuenta.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th>Cliente</th><th>Plan</th><th>Correo</th><th>Dígitos Comprobante</th><th>Acción</th></tr></thead>
+          <tbody>
+            ${pendingClients.length ? pendingClients.map(cl => `
+              <tr>
+                <td>${esc(cl.first)} ${esc(cl.last)}</td>
+                <td>${esc(cl.plan)}</td>
+                <td>${esc(cl.email)}</td>
+                <td><b>${esc(cl.comprobante_digits || 'N/A')}</b></td>
+                <td><button class="btn small green" onclick="approveClientPayment('${cl.email}')">Aprobar y activar cuenta</button></td>
+              </tr>
+            `).join('') : '<tr><td colspan="5" style="text-align:center">No hay pagos pendientes por aprobar.</td></tr>'}
+          </tbody>
+        </table>
+      </div>
+    `;
+  }else if(tab==='addPromotion'){
+    const merchantOptions = merchants.map(m => `
+      <option value="${esc(m.id)}" data-name="${esc(m.name)}" data-branch="${esc(m.branch || '')}" data-category="${esc(m.category || '')}">
+        ${esc(m.name)} - ${esc(m.branch || 'Sin sucursal')}
+      </option>
+    `).join('');
+
+    el.innerHTML = `
+      <h2>Agregar nueva promoción</h2>
+      <p class="sub">Selecciona un comercio y completa la información de su nueva campaña.</p>
+      <form onsubmit="adminCreatePromotion(event)">
+        <div class="grid2">
+          <div class="formrow"><label>ID de promoción (Automático)</label><input class="field" id="promoId" value="Cargando..." readonly style="background:#f1f5f9;cursor:not-allowed;font-weight:bold;"></div>
+          <div class="formrow"><label>Comercio</label>
+            <select class="field" id="promoMerchantSelect" onchange="fillPromotionMerchantData()" required>
+              <option value="">-- Selecciona un comercio --</option>
+              ${merchantOptions}
+            </select>
+          </div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>Merchant ID</label><input class="field" id="promoMerchantId" readonly required></div>
+          <div class="formrow"><label>Nombre del comercio (Shop)</label><input class="field" id="promoShop" readonly required></div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>Sucursal (Branch)</label><input class="field" id="promoBranch" readonly></div>
+          <div class="formrow"><label>Categoría</label><input class="field" id="promoCategory" readonly></div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>Descuento (Discount)</label><input class="field" id="promoDiscount" placeholder="Ej. 30% OFF" required></div>
+          <div class="formrow"><label>Calificación (Rating)</label><input class="field" id="promoRating" type="number" min="0" max="5" step="0.1" placeholder="Ej. 4.8"></div>
+        </div>
+        <div class="formrow"><label>Oferta (Offer)</label><input class="field" id="promoOffer" placeholder="Ej. 30% de descuento en hamburguesas seleccionadas" required></div>
+        <div class="formrow"><label>Imagen (URL)</label><input class="field" id="promoImage" type="url" placeholder="https://..." required></div>
+        <div class="formrow"><label>Descripción</label><textarea class="field" id="promoDescription" placeholder="Describe brevemente la promoción..."></textarea></div>
+        <div class="grid2">
+          <div class="formrow"><label>Fecha de expiración (Expires)</label><input class="field" id="promoExpires" placeholder="Ej. 30 nov. 2026"></div>
+          <div class="formrow"><label>Fecha de expiración ISO (Expires ISO)</label><input class="field" id="promoExpiresISO" type="date" required></div>
+        </div>
+        <div class="grid2">
+          <div class="formrow"><label>Válido en (Valid At)</label><input class="field" id="promoValidAt" placeholder="Ej. Sucursal La Carolina"></div>
+          <div class="formrow"><label>Estado de la promoción (Active)</label>
+            <select class="field" id="promoActive">
+              <option value="true" selected>Activa</option>
+              <option value="false">Inactiva</option>
+            </select>
+          </div>
+        </div>
+        <div class="formrow"><label>Términos y condiciones (Terms)</label><textarea class="field" id="promoTerms" rows="5" placeholder="Escribe cada condición en una línea diferente."></textarea></div>
+        <button class="btn green" type="submit" style="margin-top:10px;width:100%">Guardar promoción en Supabase</button>
+      </form>
+    `;
+
+    (async () => {
+      let nextId = 'p1';
+      if (_supabase) {
+        try {
+          const { data } = await _supabase.from('promotions').select('id');
+          const maxNum = (data || []).reduce((max, p) => {
+            const match = (p.id || '').match(/^p(\d+)$/i);
+            return match ? Math.max(max, parseInt(match[1], 10)) : max;
+          }, 0);
+          nextId = 'p' + (maxNum + 1);
+        } catch (err) {}
+      }
+      const idField = document.getElementById('promoId');
+      if (idField) idField.value = nextId;
+    })();
+  }
+}
+
+function openAdminMerchantModal(reqId, name, address) {
+  document.getElementById('editReqId').value = reqId;
+  document.getElementById('editMerchId').value = 'm_' + Math.floor(Math.random()*1000);
+  document.getElementById('editMerchName').value = name;
+  document.getElementById('editMerchUser').value = name.toLowerCase().replace(/\s+/g,'');
+  document.getElementById('editMerchPass').value = 'comercio123';
+  document.getElementById('editMerchBranch').value = address || 'Quito';
+  document.getElementById('adminMerchantEditModal').classList.add('show');
+}
+function closeAdminMerchantModal() { document.getElementById('adminMerchantEditModal').classList.remove('show'); }
+
+async function saveMerchantFromAdmin(e) {
+  e.preventDefault();
+  const reqId = document.getElementById('editReqId').value;
+  const newMerch = {
+    id: document.getElementById('editMerchId').value.trim(),
+    name: document.getElementById('editMerchName').value.trim(),
+    username: document.getElementById('editMerchUser').value.trim(),
+    password: document.getElementById('editMerchPass').value,
+    branch: document.getElementById('editMerchBranch').value.trim(),
+    lat: parseFloat(document.getElementById('editMerchLat').value),
+    lng: parseFloat(document.getElementById('editMerchLng').value)
+  };
+
+  if(_supabase) {
+    try {
+      await _supabase.from('merchants').insert([newMerch]);
+      if(reqId) await _supabase.from('merchant_requests').update({ status: 'APROBADO' }).eq('id', reqId);
+    } catch(e) {}
+  }
+  closeAdminMerchantModal();
+  toast('Comercio aprobado y registrado con éxito');
+  renderAdmin('merchants');
+}
+
+async function adminCreateMerchantDirect(event) {
+  event.preventDefault();
+  const newMerchant = {
+    id: document.getElementById('directMerchId').value,
+    name: document.getElementById('directMerchName').value.trim(),
+    username: document.getElementById('directMerchUser').value.trim().toLowerCase(),
+    password: document.getElementById('directMerchPass').value,
+    branch: document.getElementById('directMerchBranch').value.trim(),
+    category: document.getElementById('directMerchCategory').value,
+    address: document.getElementById('directMerchAddress').value.trim(),
+    lat: parseFloat(document.getElementById('directMerchLat').value),
+    lng: parseFloat(document.getElementById('directMerchLng').value)
+  };
+  if (!_supabase) return;
+  const { error } = await _supabase.from('merchants').insert([newMerchant]);
+  if (error) {
+    toast('Error al guardar el comercio: ' + error.message);
+  } else {
+    toast('¡Comercio creado con éxito!');
+    renderAdmin('merchants');
+  }
+}
+
+async function approveClientPayment(email){
+  if(_supabase) { try { await _supabase.from('users').update({ status: 'activo' }).eq('email', email); } catch(e) {} }
+  toast('¡Pago aprobado y cuenta activada!');
+  renderAdmin('clientPayments');
+}
+
+function fillPromotionMerchantData() {
+  const select = document.getElementById('promoMerchantSelect');
+  const option = select.options[select.selectedIndex];
+  if (!option || !option.value) return;
+  document.getElementById('promoMerchantId').value = option.value;
+  document.getElementById('promoShop').value = option.dataset.name || '';
+  document.getElementById('promoBranch').value = option.dataset.branch || '';
+  document.getElementById('promoCategory').value = option.dataset.category || '';
+}
+
+async function adminCreatePromotion(event) {
+  event.preventDefault();
+  if (!_supabase) return;
+  const promotionId = document.getElementById('promoId').value;
+  const merchantId = document.getElementById('promoMerchantId').value;
+  const terms = document.getElementById('promoTerms').value.split('\n').map(t => t.trim()).filter(t => t.length > 0);
+
+  const newPromotion = {
+    id: promotionId,
+    merchant_id: merchantId,
+    shop: document.getElementById('promoShop').value,
+    branch: document.getElementById('promoBranch').value || null,
+    category: document.getElementById('promoCategory').value || null,
+    discount: document.getElementById('promoDiscount').value.trim(),
+    offer: document.getElementById('promoOffer').value.trim(),
+    image: document.getElementById('promoImage').value.trim(),
+    rating: document.getElementById('promoRating').value ? parseFloat(document.getElementById('promoRating').value) : null,
+    expires: document.getElementById('promoExpires').value.trim() || null,
+    description: document.getElementById('promoDescription').value.trim() || null,
+    expires_iso: document.getElementById('promoExpiresISO').value,
+    active: document.getElementById('promoActive').value === 'true',
+    valid_at: document.getElementById('promoValidAt').value.trim() || null,
+    terms: terms
+  };
+
+  const { error } = await _supabase.from('promotions').insert([newPromotion]);
+  if (error) {
+    toast('Error al guardar: ' + error.message);
+    return;
+  }
+  toast('¡Promoción creada correctamente!');
+  renderAdmin('addPromotion');
+}
+
+function adminTab(tab,b){renderAdmin(tab)}
+</script>
+</body>
+</html>
