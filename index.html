@@ -1,213 +1,494 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Cuponeraff | Administración</title>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f47721">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cuponeraff Admin">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>Cuponeraff | Acceso Administrador</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--orange:#f47721;--orange-dark:#df5e0c;--cream:#fff7ef;--ink:#252525;--muted:#777;--line:#f0e5dc;--green:#198754;--red:#e64a38;--blue:#2868a8}
-*{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,sans-serif;color:var(--ink);background:#fff;overflow-x:hidden}button,input,select,textarea{font:inherit}button{cursor:pointer}
-header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
-.nav{width:100%;max-width:1180px;margin:auto;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;flex-direction:column;line-height:1}
-.logo{font-size:24px;font-weight:950;letter-spacing:-1.5px;color:var(--ink)}
-.logo .offword{color:var(--orange)}
-.tagline{font-size:8px;font-weight:850;letter-spacing:1px;color:#8b6b57;margin-top:3px;text-transform:lowercase}
-.tagline b{color:var(--orange-dark)}
-.btn{border:0;border-radius:11px;padding:10px 14px;background:var(--orange);color:white;font-weight:800;font-size:13px}
-.btn:hover{background:var(--orange-dark)}
-.btn.secondary{background:#fff0e4;color:var(--orange-dark)}
-.btn.green{background:var(--green)}
-.btn.red{background:var(--red)}
-.btn.small{padding:7px 10px;font-size:11px}
-.linkbtn{border:0;background:none;color:var(--orange-dark);font-weight:800;cursor:pointer}
-.container{width:100%;max-width:1180px;margin:auto;padding:20px 16px}
-footer{background:#24211f;color:white;padding:20px 16px;margin-top:40px}
-.footerin{max-width:1136px;margin:auto;display:flex;justify-content:space-between;gap:12px;flex-direction:column;align-items:flex-start}
-.footerin p{font-size:11px;color:#c9c2bd;margin:0}
-.hidden{display:none!important}
-.view{min-height:60vh}
-.panel{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1b130b08;padding:16px}
-.panel h2{margin:0 0 4px;font-size:18px}
-.sub{font-size:12px;color:var(--muted);margin:0 0 14px}
-.grid2{display:grid;grid-template-columns:1fr;gap:12px}
-.grid3{display:grid;grid-template-columns:1fr;gap:10px}
-.grid4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.metric{border:1px solid var(--line);border-radius:14px;background:#fff;box-shadow:0 4px 14px #1b130b08;padding:12px}
-.metric strong{font-size:24px;display:block;margin-top:4px}
-.metric span{font-size:11px;color:var(--muted)}
-.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
-.chip{border:1px solid var(--line);background:white;border-radius:30px;padding:8px 12px;font-size:11px;font-weight:800;cursor:pointer}
-.chip.active,.chip:hover{background:var(--orange);border-color:var(--orange);color:white}
-.formrow{display:grid;gap:5px;margin:10px 0}
-.formrow label{font-size:11px;font-weight:800}
-.field{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 12px;outline:none;background:white;font-size:13px}
-.field:focus{border-color:var(--orange)}
-.authbox{width:100%;max-width:420px;margin:40px auto;padding:0 12px}
-.authbox .panel{padding:20px}
-.authhead{text-align:center;margin-bottom:15px}
-.authhead h2{margin:10px 0 3px;font-size:20px}
-.tablewrap{overflow-x:auto}
-table{border-collapse:collapse;width:100%;font-size:11px}
-th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
-th{color:#806c5c;background:#fffaf6;font-size:9px;text-transform:uppercase;letter-spacing:.5px}
-.modalback{position:fixed;inset:0;background:#17120fc9;z-index:20;display:none;align-items:center;justify-content:center;padding:14px}
+:root{
+  --o:#f47721;
+  --o2:#ff9a4d;
+  --od:#df5e0c;
+  --cr:#fff7ef;
+  --ink:#231f1c;
+  --mu:#7b726b;
+  --ln:#f1e6dc;
+  --gr:#16a36a;
+  --rd:#dc2626;
+  --bl:#2563eb;
+  --pu:#7c3aed;
+  --cy:#0891b2;
+  --sh:0 8px 28px #7a3a1214;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  font:13.5px/1.45 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+  color:var(--ink);
+  background:linear-gradient(180deg,#ffead8 0,var(--cr) 280px) no-repeat,var(--cr);
+  min-height:100vh;
+  padding-bottom:48px;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer;border:0}
+h1,h2,h3,p{margin:0}
+h2{font-size:20px;letter-spacing:-.35px}
+h3{font-size:15px}
+
+/* Barra superior */
+.top{
+  position:sticky;top:0;z-index:10;
+  background:#fffffff2;
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--ln);
+  padding:calc(10px + env(safe-area-inset-top)) 16px 10px;
+}
+.top-in{
+  max-width:1160px;margin:auto;
+  display:flex;justify-content:space-between;align-items:center;gap:12px;
+}
+.brand-box{display:flex;align-items:center;gap:10px}
+.logo{
+  background:none;border:0;padding:0;color:inherit;
+  font-weight:900;font-size:21px;letter-spacing:-.6px;
+}
+.logo b{color:var(--o)}
+.admin-badge{
+  background:#fff1e6;color:var(--od);
+  border:1px solid #f9c9a3;
+  font-size:10px;font-weight:900;
+  padding:3px 9px;border-radius:99px;
+  letter-spacing:.4px;text-transform:uppercase;
+}
+
+/* Contenedores base (móvil / PWA compacta por defecto) */
+.wrap{padding:16px 14px;max-width:680px;margin:auto}
+.auth-wrap{padding:24px 16px;max-width:410px;margin:auto}
+.hide{display:none!important}
+
+.card{
+  background:#fff;
+  border:1px solid #f4eadf;
+  border-radius:22px;
+  padding:16px;
+  margin-bottom:14px;
+  box-shadow:var(--sh);
+}
+.login-card{
+  background:#fff;
+  border:1px solid #f3dfd0;
+  border-radius:24px;
+  padding:22px 20px;
+  box-shadow:0 12px 32px #7a3a1218;
+}
+
+.btn{
+  background:linear-gradient(135deg,var(--o2),var(--o) 55%,var(--od));
+  color:#fff;border-radius:14px;padding:12px 16px;
+  font-weight:800;width:100%;
+  box-shadow:0 6px 16px #f4772138;
+  transition:transform .1s;
+}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:#fff;color:var(--o);border:1.5px solid #f9c9a3;box-shadow:none}
+.btn.red{background:#fff;color:var(--rd);border:1.5px solid #f6c1ba;box-shadow:none}
+.btn.gr{background:linear-gradient(135deg,#2bc48a,var(--gr));box-shadow:0 6px 16px #16a36a33}
+.btn.sm{width:auto;padding:8px 13px;font-size:12px;border-radius:12px}
+
+.field{
+  width:100%;padding:11px 13px;
+  border:1.5px solid var(--ln);border-radius:14px;
+  background:#fffdfb;outline:0;transition:.15s;
+}
+.field:focus{border-color:var(--o);box-shadow:0 0 0 3px #f4772120}
+.field[readonly]{background:#f7f2ed;color:#6c625b;cursor:not-allowed}
+label.form-lbl{display:block;font-size:11.5px;font-weight:800;margin:11px 0 5px;color:#4a413b}
+.sub{color:var(--mu);font-size:12px}
+.eyebrow{color:var(--od);font-size:10px;letter-spacing:1.1px;font-weight:900;text-transform:uppercase;margin-bottom:4px}
+
+.err-red{
+  display:none;
+  margin-top:10px;
+  padding:9px 12px;
+  border-radius:12px;
+  background:#fef2f2;
+  border:1px solid #fecaca;
+  color:var(--rd);
+  font-size:12px;
+  font-weight:800;
+  text-align:center;
+}
+
+.hero{text-align:center;padding:16px 0 14px}
+.brand-hero{
+  font-weight:950;
+  font-size:34px;
+  letter-spacing:-1px;
+  line-height:1.05;
+  color:var(--ink);
+}
+.brand-hero b{
+  background:linear-gradient(135deg,var(--o2),var(--od));
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+.tag{font-size:11.5px;font-weight:700;color:var(--mu);margin:6px 0 10px;letter-spacing:.3px}
+.tag b{color:var(--o)}.tag i{font-style:normal;opacity:.45}
+.access-title{
+  font-size:18px;
+  font-weight:900;
+  color:var(--od);
+  letter-spacing:-.25px;
+}
+
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;font-size:17px;padding:7px;line-height:1}
+
+.tabs{
+  display:flex;gap:7px;overflow-x:auto;
+  padding:4px 0 14px;scrollbar-width:none;
+}
+.tabs::-webkit-scrollbar{display:none}
+.chip{
+  background:#fff;border:1.5px solid var(--ln);
+  border-radius:99px;padding:8px 14px;
+  font-weight:800;font-size:12px;white-space:nowrap;
+  color:var(--ink);transition:.15s;
+}
+.chip.on,.chip:hover{
+  background:linear-gradient(135deg,var(--o2),var(--o));
+  border-color:transparent;color:#fff;
+  box-shadow:0 4px 12px #f4772133;
+}
+
+.g2{display:grid;grid-template-columns:1fr;gap:12px}
+.g4{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+
+/* Vista de escritorio / PC amplia (pantallas anchas y no instaladas en modo PWA) */
+@media(min-width:960px){
+  body.desktop-wide{
+    font-size:14px;
+    background:linear-gradient(180deg,#ffead8 0,var(--cr) 220px) no-repeat,var(--cr);
+  }
+  body.desktop-wide .wrap{
+    max-width:1280px;
+    padding:24px 28px;
+  }
+  body.desktop-wide .card{
+    padding:24px 26px;
+    border-radius:24px;
+  }
+  body.desktop-wide .g2{
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+  }
+  body.desktop-wide .g4{
+    grid-template-columns:repeat(4,1fr);
+    gap:16px;
+  }
+  body.desktop-wide .tabs{
+    flex-wrap:wrap;
+    overflow-x:visible;
+    gap:8px;
+  }
+  body.desktop-wide .charts-grid{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:16px;
+    align-items:start;
+  }
+  body.desktop-wide .charts-grid .chartbox{
+    margin-top:0;
+    height:100%;
+  }
+}
+
+/* Si se abre desde computadora en modo PWA standalone, mantener estilo app compacto */
+@media(display-mode:standalone){
+  body.desktop-wide .wrap{
+    max-width:680px;
+    padding:16px 14px;
+  }
+  body.desktop-wide .g2{
+    grid-template-columns:1fr;
+  }
+  body.desktop-wide .g4{
+    grid-template-columns:repeat(2,1fr);
+  }
+  body.desktop-wide .tabs{
+    flex-wrap:nowrap;
+    overflow-x:auto;
+  }
+  body.desktop-wide .charts-grid{
+    display:block;
+  }
+  body.desktop-wide .charts-grid .chartbox{
+    margin-top:14px;
+    height:auto;
+  }
+}
+
+.kpi{
+  background:#fff;border:1px solid #f4eadf;
+  border-radius:20px;padding:15px;
+  box-shadow:var(--sh);position:relative;overflow:hidden;
+}
+.kpi:before{
+  content:"";position:absolute;left:0;top:0;bottom:0;width:4px;
+  background:var(--accent,var(--o));
+}
+.kpi-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.kpi-ico{
+  width:34px;height:34px;border-radius:11px;
+  display:grid;place-items:center;font-size:17px;
+  background:var(--bg-soft,#fff3e8);
+}
+.kpi span{font-size:11.5px;color:var(--mu);font-weight:700}
+.kpi strong{font-size:26px;font-weight:900;letter-spacing:-.5px;display:block;color:var(--ink)}
+.kpi small{font-size:11px;color:var(--mu);display:block;margin-top:2px}
+
+.chartbox{
+  border:1px solid var(--ln);border-radius:18px;
+  padding:16px;margin-top:14px;background:#fffdfb;
+}
+.chartbox h3{font-size:15px;margin-bottom:2px}
+.hbar-row{
+  display:grid;grid-template-columns:minmax(95px,36%) 1fr 40px;
+  gap:8px;align-items:center;margin:10px 0;font-size:12px;
+}
+.hbar-label{font-weight:700;color:#3d352f;line-height:1.25;word-break:break-word}
+.hbar-track{background:#f3e8de;border-radius:99px;height:14px;overflow:hidden}
+.hbar-fill{height:100%;border-radius:99px;transition:width .35s ease}
+.hbar-val{font-weight:900;text-align:right;color:var(--ink)}
+.hbar-pair{display:grid;gap:4px}
+.hbar-val.two{line-height:18px;font-size:11.5px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;font-size:11px;color:#5a504a;font-weight:600}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:4px;margin-right:6px;vertical-align:-1px}
+.chart-empty{
+  padding:22px 12px;text-align:center;color:var(--mu);font-size:12px;
+  background:#fff8f1;border:1px dashed #f3c6a2;border-radius:14px;margin-top:10px;
+}
+.chartsvg{width:100%;height:auto;display:block;margin-top:8px}
+
+.terms-box{
+  background:var(--cr);border:1.5px solid var(--ln);
+  border-radius:16px;padding:12px 14px;margin-top:6px;
+}
+.term-item{
+  display:flex;align-items:flex-start;gap:9px;
+  padding:7px 0;border-bottom:1px solid #efe2d6;
+  font-size:12.5px;font-weight:600;color:#3c342e;cursor:pointer;
+}
+.term-item:last-child{border-bottom:0;padding-bottom:2px}
+.term-item input[type="checkbox"]{
+  width:17px;height:17px;margin-top:2px;accent-color:var(--o);flex-shrink:0;
+}
+
+.tablewrap{overflow-x:auto;margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:12px}
+th,td{text-align:left;padding:10px 10px;border-bottom:1px solid var(--line,var(--ln));white-space:nowrap}
+th{color:#7c6858;background:#fff8f1;font-size:10px;text-transform:uppercase;letter-spacing:.5px}
+
+.pill{font-size:10px;font-weight:900;padding:3px 9px;border-radius:99px;letter-spacing:.2px;display:inline-block}
+.p-ok{background:#e1f6ec;color:var(--gr)}
+.p-pend{background:#fff1e6;color:var(--od)}
+.p-used{background:#eee;color:#666}
+
+.modalback{
+  position:fixed;inset:0;background:#1d120a80;
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  z-index:25;display:none;align-items:center;justify-content:center;padding:14px;
+}
 .modalback.show{display:flex}
-.modal{background:#fff;border-radius:16px;padding:20px;width:100%;max-width:580px;max-height:85vh;overflow-y:auto;position:relative}
-.x{position:absolute;right:12px;top:10px;border:0;background:none;font-size:24px;color:#777;cursor:pointer;line-height:1}
-.toast{position:fixed;bottom:15px;left:50%;transform:translateX(-50%);background:#24211f;color:white;padding:10px 14px;border-radius:10px;z-index:50;font-size:11px;box-shadow:0 6px 20px #0003;display:none}
-.toast.show{display:block}
-.eyebrow{color:var(--orange-dark);font-size:10px;letter-spacing:1.2px;font-weight:900;text-transform:uppercase}
-.password-wrapper{position:relative;display:flex;align-items:center}
-.password-wrapper input{padding-right:38px}
-.toggle-password{position:absolute;right:10px;background:none;border:0;cursor:pointer;font-size:15px;color:var(--muted);padding:4px}
-.toggle-password:hover{color:var(--ink)}
+.modal{
+  background:#fff;border-radius:24px;padding:20px;
+  width:100%;max-width:560px;max-height:88vh;overflow-y:auto;
+  position:relative;box-shadow:0 16px 40px #00000033;
+}
+.x{
+  position:absolute;right:14px;top:14px;background:var(--cr);
+  width:32px;height:32px;border-radius:50%;font-size:18px;line-height:1;
+}
 
-/* Gráficos */
-.chartbox{border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:14px;background:#fff}
-.chartbox h3{margin:0 0 2px;font-size:14px}
-.hbar-row{display:grid;grid-template-columns:minmax(90px,36%) 1fr 34px;gap:8px;align-items:center;margin:8px 0;font-size:11px}
-.hbar-label{font-weight:700;color:#4a3f37;line-height:1.25;word-break:break-word}
-.hbar-track{background:#f6eee7;border-radius:6px;height:16px;overflow:hidden}
-.hbar-fill{height:100%;border-radius:6px}
-.hbar-val{font-weight:900;text-align:right}
-.hbar-pair{display:grid;gap:3px}
-.hbar-val.two{line-height:19px}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:10.5px;color:#5f5751}
-.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-.chart-empty{padding:22px 10px;text-align:center;color:var(--muted);font-size:12px;background:#fffaf6;border:1px dashed #f0c6a5;border-radius:10px}
-.chartsvg{width:100%;height:auto;display:block}
-
-@media(min-width:769px){
-  .grid2{grid-template-columns:1fr 1fr;gap:16px}
-  .grid3{grid-template-columns:repeat(3,1fr);gap:13px}
-  .grid4{grid-template-columns:repeat(4,1fr);gap:13px}
+#toast{
+  position:fixed;left:50%;bottom:24px;transform:translateX(-50%);
+  background:#24211f;color:#fff;padding:10px 16px;border-radius:13px;
+  z-index:50;font-size:12px;display:none;max-width:90vw;text-align:center;
+  box-shadow:0 8px 24px #0004;
 }
 </style>
 </head>
 <body>
-<header>
-  <div class="nav">
-    <div class="brand">
-      <span class="logo"><span>Cuponera</span><span class="offword">ff</span><span class="offword">.</span></span>
-      <span class="tagline">panel de <b>administración</b></span>
+
+<header class="top">
+  <div class="top-in">
+    <div class="brand-box">
+      <span class="logo">Cuponera<b>ff.</b></span>
+      <span class="admin-badge">Admin</span>
     </div>
-    <div id="adminNavRight" class="hidden">
-      <button class="btn small red" onclick="logout()">Cerrar sesión</button>
+    <div id="adminNavRight" class="hide">
+      <button class="btn sm red" onclick="logout()">Cerrar sesión</button>
     </div>
   </div>
 </header>
 
 <main>
-  <!-- LOGIN DE ADMINISTRADOR (Se muestra por defecto) -->
-  <section id="adminLoginView" class="view">
-    <div class="container">
-      <div class="authbox">
-        <div class="panel">
-          <div class="authhead">
-            <div class="brand" style="align-items:center">
-              <div class="logo"><span>Cuponera</span><span class="offword">ff</span><span class="offword">.</span></div>
-            </div>
-            <h2>Acceso Administrador</h2>
-            <p class="sub">Ingresa las credenciales de control central.</p>
-          </div>
-          <form onsubmit="adminLogin(event)">
-            <div class="formrow"><label>Usuario</label><input class="field" id="adminUser" required placeholder="Usuario admin"></div>
-            <div class="formrow">
-              <label>Contraseña</label>
-              <div class="password-wrapper">
-                <input class="field" id="adminPass" type="password" required placeholder="Contraseña">
-                <button type="button" class="toggle-password" onclick="togglePasswordVisibility('adminPass', this)">👁️</button>
-              </div>
-            </div>
-            <div id="adminLoginErr" class="field-error" style="display:none;color:var(--red);font-size:11px;margin-bottom:8px">Credenciales incorrectas.</div>
-            <button class="btn" style="width:100%;margin-top:10px">Ingresar al Sistema</button>
-          </form>
-        </div>
+  <!-- VISTA DE INICIO DE SESIÓN -->
+  <section id="adminLoginView">
+    <div class="auth-wrap">
+      <div class="hero">
+        <div class="brand-hero">Cuponera<b>ff.</b></div>
+        <p class="tag">Descubre <i>·</i> <b>Ahorra</b> <i>·</i> Disfruta</p>
+        <div class="access-title">Acceso Administrador</div>
       </div>
+      <form class="login-card" onsubmit="adminLogin(event)" novalidate>
+        <label class="form-lbl" for="adminUser">Usuario</label>
+        <input
+          class="field"
+          id="adminUser"
+          type="text"
+          required
+          autocomplete="username"
+          autocapitalize="off"
+          autocorrect="off"
+          spellcheck="false"
+        >
+        <label class="form-lbl" for="adminPass">Contraseña</label>
+        <div style="position:relative">
+          <input
+            class="field"
+            id="adminPass"
+            type="password"
+            required
+            autocomplete="current-password"
+            autocapitalize="off"
+            autocorrect="off"
+            spellcheck="false"
+            style="padding-right:44px"
+          >
+          <button type="button" class="eye" onclick="togglePasswordVisibility('adminPass', this)" aria-label="Mostrar u ocultar">👁️</button>
+        </div>
+        <div id="adminLoginErr" class="err-red">Usuario o contraseña incorrecto</div>
+        <button type="submit" class="btn" style="margin-top:16px">Ingresar</button>
+      </form>
     </div>
   </section>
 
-  <!-- VISTA PRINCIPAL DE ADMINISTRACIÓN -->
-  <section id="adminView" class="view hidden">
-    <div class="container">
-      <div class="sectionhead">
-        <div>
-          <div class="eyebrow">Control central</div>
-          <h2>Administración Cuponeraff</h2>
-          <p class="sub">Gestión general, creación/edición de comercios y aprobación de pagos.</p>
-        </div>
+  <!-- VISTA PRINCIPAL ADMINISTRADOR -->
+  <section id="adminView" class="hide">
+    <div class="wrap">
+      <div style="margin-bottom:8px">
+        <div class="eyebrow">Control Central</div>
+        <h2>Administración Cuponeraff</h2>
+        <p class="sub">Métricas en tiempo real, comercios, pagos y creación de campañas.</p>
       </div>
-      <div class="tabs" style="margin-top:20px">
-        <button class="chip active" onclick="adminTab('summary',this)">Resumen General</button>
-        <button class="chip" onclick="adminTab('scans',this)">Lecturas y validaciones</button>
-        <button class="chip" onclick="adminTab('coupons',this)">Todos los cupones</button>
-        <button class="chip" onclick="adminTab('merchants',this)">Comercios</button>
-        <button class="chip" onclick="adminTab('requests',this)">Solicitudes de comercios</button>
-        <button class="chip" onclick="adminTab('createMerchant',this)">+ Crear Comercio</button>
-        <button class="chip" onclick="adminTab('clientPayments',this)">Aprobar Pagos Clientes</button>
-        <button class="chip" onclick="adminTab('addPromotion',this)">Agregar Promoción</button>
+
+      <div class="tabs">
+        <button class="chip on" onclick="adminTab('summary',this)">📊 Resumen General</button>
+        <button class="chip" onclick="adminTab('addPromotion',this)">🏷️ Agregar Promoción</button>
+        <button class="chip" onclick="adminTab('merchants',this)">🏪 Comercios</button>
+        <button class="chip" onclick="adminTab('createMerchant',this)">➕ Crear Comercio</button>
+        <button class="chip" onclick="adminTab('requests',this)">📩 Solicitudes</button>
+        <button class="chip" onclick="adminTab('clientPayments',this)">💳 Pagos Clientes</button>
+        <button class="chip" onclick="adminTab('coupons',this)">🎟️ Cupones</button>
+        <button class="chip" onclick="adminTab('scans',this)">📋 Lecturas</button>
       </div>
-      <div class="panel" id="adminContent"></div>
+
+      <div class="card" id="adminContent"></div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="footerin">
-    <div class="brand">
-      <div class="logo" style="color:white">Cuponera<span style="color:#ff9a52">ff.</span></div>
-      <div class="tagline" style="color:#e9c8ad">descubre · ahorra · disfruta</div>
-    </div>
-    <p>© 2026 Cuponeraff · Panel de Administración Seguro</p>
-  </div>
-</footer>
-
-<!-- MODAL EDICIÓN Y REGISTRO ADMINISTRATIVO DE COMERCIO -->
-<div class="modalback" id="adminMerchantEditModal">
+<!-- MODAL EDICIÓN Y REGISTRO DE COMERCIO -->
+<div class="modalback" id="adminMerchantEditModal" onclick="if(event.target===this)closeAdminMerchantModal()">
   <div class="modal">
     <button class="x" onclick="closeAdminMerchantModal()" aria-label="Cerrar">×</button>
     <div class="eyebrow">Gestión Administrativa</div>
     <h2>Registrar / Editar Comercio</h2>
-    <p class="sub">Revisa la información enviada, ajusta las coordenadas (latitud/longitud) para el mapa y aprueba.</p>
+    <p class="sub" style="margin-top:2px">Verifica los datos, ajusta las coordenadas para el mapa y aprueba el comercio.</p>
     <form onsubmit="saveMerchantFromAdmin(event)">
       <input type="hidden" id="editReqId">
-      <div class="grid2">
-        <div class="formrow"><label>ID del comercio (Bloqueado)</label><input class="field" id="editMerchId" readonly style="background:#f5f5f5;color:#666"></div>
-        <div class="formrow"><label>Nombre del comercio</label><input class="field" id="editMerchName" required></div>
+      <div class="g2">
+        <div><label class="form-lbl">ID del comercio</label><input class="field" id="editMerchId" readonly></div>
+        <div><label class="form-lbl">Nombre del comercio</label><input class="field" id="editMerchName" required></div>
       </div>
-      <div class="grid2">
-        <div class="formrow"><label>Usuario de acceso</label><input class="field" id="editMerchUser" required></div>
-        <div class="formrow"><label>Contraseña inicial (Bloqueada)</label><input class="field" id="editMerchPass" type="text" readonly style="background:#f5f5f5;color:#666"></div>
+      <div class="g2">
+        <div><label class="form-lbl">Acceso de comercio</label><input class="field" id="editMerchUser" required></div>
+        <div><label class="form-lbl">Clave inicial</label><input class="field" id="editMerchPass" type="text" readonly></div>
       </div>
-      <div class="formrow"><label>Sucursal / Dirección corta</label><input class="field" id="editMerchBranch" required></div>
-      <div class="grid2">
-        <div class="formrow"><label>Latitud (Ej. -0.1742)</label><input class="field" id="editMerchLat" type="number" step="any" required value="-0.1742"></div>
-        <div class="formrow"><label>Longitud (Ej. -78.4845)</label><input class="field" id="editMerchLng" type="number" step="any" required value="-78.4845"></div>
+      <label class="form-lbl">Sucursal / Dirección corta</label>
+      <input class="field" id="editMerchBranch" required>
+      <div class="g2">
+        <div><label class="form-lbl">Latitud (Ej. -0.1742)</label><input class="field" id="editMerchLat" type="number" step="any" required value="-0.1742"></div>
+        <div><label class="form-lbl">Longitud (Ej. -78.4845)</label><input class="field" id="editMerchLng" type="number" step="any" required value="-78.4845"></div>
       </div>
-      <button class="btn green" style="width:100%;margin-top:15px">Aprobar, guardar y registrar comercio</button>
+      <button class="btn gr" style="margin-top:16px">Aprobar y registrar comercio</button>
     </form>
   </div>
 </div>
 
-<div class="toast" id="toast"></div>
+<div id="toast"></div>
 
 <script>
-const SUPABASE_URL = 'https://xx.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_';
-const _supabase = window.supabase ? supabase.createClient(SUPABASE_URL, SUPABASE_KEY, { auth: { persistSession: true }, db: { schema: 'public' } }) : null;
+// ====== CONFIGURACIÓN DE CONEXIÓN ======
+const SB_URL = 'https://rrflbkkrhmayutwubfon.supabase.co';
+const SB_KEY = 'sb_publishable_RoM1wH4v0woX81X2lglBzQ_eE3dxIQd';
+const db = (window.supabase && SB_URL && SB_KEY)
+  ? window.supabase.createClient(SB_URL, SB_KEY, { auth: { persistSession: true }, db: { schema: 'public' } })
+  : null;
 
-const DEMO = { admin: { user: 'admin', pass: 'admin' } };
+const ADMIN_CRED = Object.freeze({ user: 'admin', pass: 'admin' });
 let currentUser = null;
-let globalCouponsStorage = [];
 let offers = [];
 
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]))}
-function toast(t){const x=document.getElementById('toast');x.textContent=t;x.classList.add('show');setTimeout(()=>x.classList.remove('show'),3500)}
+// Detección de dispositivo y modo PWA para adaptar la vista (App en celular/PWA vs Escritorio completo en PC)
+function applyDeviceLayoutMode() {
+  const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+  const isTouchDevice = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  const isWideScreen = window.innerWidth >= 960;
+  const useDesktopWide = isWideScreen && !isStandalone && !isTouchDevice;
+  document.body.classList.toggle('desktop-wide', useDesktopWide);
+}
+applyDeviceLayoutMode();
+window.addEventListener('resize', applyDeviceLayoutMode);
+
+const DEFAULT_TERMS = [
+  'Válido únicamente con consumo en el restaurante.',
+  'No aplica para pedidos a domicilio ni para llevar.',
+  'No aplica promoción sobre promoción ni es acumulable con otras ofertas.',
+  'Válido un cupón por persona y por visita.',
+  'Sujeto a disponibilidad de stock en el local.'
+];
+
+const $ = s => document.querySelector(s);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function toast(t){
+  const x = $('#toast');
+  if(!x) return;
+  x.textContent = t;
+  x.style.display = 'block';
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => x.style.display = 'none', 3500);
+}
 
 function formatEcuadorDate(isoString) {
-  if (!isoString) return '';
-  return new Date(isoString).toLocaleString('es-EC', { timeZone: 'America/Guayaquil', year:'numeric', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit', hour12:true });
+  if (!isoString) return '—';
+  return new Date(isoString).toLocaleString('es-EC', {
+    timeZone: 'America/Guayaquil',
+    year: 'numeric', month: 'short', day: 'numeric',
+    hour: '2-digit', minute: '2-digit', hour12: true
+  });
 }
 
 function translateResult(res) {
@@ -217,84 +498,156 @@ function translateResult(res) {
     'NOT_FOUND': 'Código no encontrado',
     'WRONG_MERCHANT': 'Cupón de otro comercio',
     'ALREADY_REDEEMED': 'Cupón ya canjeado',
-    'EXPIRED': 'Cupón vencido'
+    'EXPIRED': 'Cupón vencido',
+    'INACTIVE': 'Cupón inactivo'
   };
   return map[res] || res;
 }
 
-const CHART_COLORS=['#f47721','#2868a8','#198754','#8e44ad','#e64a38','#d4a017','#17a2b8','#6c757d'];
-function chartColor(i){return CHART_COLORS[i%CHART_COLORS.length]}
+const CHART_COLORS = ['#f47721','#2563eb','#16a36a','#7c3aed','#0891b2','#e11d48','#d97706','#4f46e5'];
+function chartColor(i){ return CHART_COLORS[i % CHART_COLORS.length]; }
 
 function ecDayKey(v){
-  const d=new Date(v);
-  if(isNaN(d))return '';
-  return d.toLocaleDateString('en-CA',{timeZone:'America/Guayaquil'});
+  if(!v) return '';
+  const d = new Date(v);
+  if(isNaN(d)) return '';
+  return d.toLocaleDateString('en-CA', { timeZone: 'America/Guayaquil' });
 }
-function redeemedDate(c,events){
-  const r=c.redeemed_at||c.redeemedAt;
-  if(r)return r;
-  const e=(events||[]).find(x=>x.result==='REDEEMED'&&x.coupon_id===c.id);
-  return e?e.at:(c.created_at||c.createdAt);
+
+function redeemedDate(c, events){
+  const r = c.redeemed_at || c.redeemedAt;
+  if(r) return r;
+  const e = (events || []).find(x => x.result === 'REDEEMED' && x.coupon_id === c.id);
+  return e ? e.at : (c.created_at || c.createdAt);
 }
-function emptyChart(msg){return '<div class="chart-empty">'+esc(msg||'Aún no hay datos para mostrar.')+'</div>'}
+
+function emptyChart(msg){
+  return '<div class="chart-empty">' + esc(msg || 'Aún no hay datos para mostrar.') + '</div>';
+}
+
 function legendHTML(entries){
-  return '<div class="legend">'+entries.map(e=>'<span><i style="background:'+e.color+'"></i>'+esc(e.name)+'</span>').join('')+'</div>';
+  return '<div class="legend">' + entries.map(e => '<span><i style="background:' + e.color + '"></i>' + esc(e.name) + '</span>').join('') + '</div>';
 }
+
 function hBarChart(items){
-  if(!items.length||items.every(i=>!i.value))return emptyChart('Aún no hay canjes confirmados para mostrar.');
-  const max=Math.max(...items.map(i=>i.value),1);
-  return '<div>'+items.map(i=>'<div class="hbar-row"><div class="hbar-label">'+esc(i.label)+'</div><div class="hbar-track"><div class="hbar-fill" style="width:'+(i.value/max*100).toFixed(1)+'%;background:'+i.color+(i.value>0?';min-width:3px':'')+'"></div></div><div class="hbar-val">'+i.value+'</div></div>').join('')+'</div>';
+  if(!items.length || items.every(i => !i.value)) return emptyChart('Aún no hay canjes confirmados para mostrar.');
+  const max = Math.max(...items.map(i => i.value), 1);
+  return '<div>' + items.map(i =>
+    '<div class="hbar-row">' +
+      '<div class="hbar-label">' + esc(i.label) + '</div>' +
+      '<div class="hbar-track"><div class="hbar-fill" style="width:' + (i.value / max * 100).toFixed(1) + '%;background:linear-gradient(90deg,' + i.color + 'cc,' + i.color + ')' + (i.value > 0 ? ';min-width:6px' : '') + '"></div></div>' +
+      '<div class="hbar-val">' + i.value + '</div>' +
+    '</div>'
+  ).join('') + '</div>';
 }
-function pairBarChart(items,nameA,colorA,nameB,colorB){
-  if(!items.length||items.every(i=>!i.a&&!i.b))return emptyChart('Aún no hay cupones emitidos para mostrar.');
-  const max=Math.max(...items.map(i=>Math.max(i.a,i.b)),1);
-  const bar=(v,c)=>'<div class="hbar-track"><div class="hbar-fill" style="width:'+(v/max*100).toFixed(1)+'%;background:'+c+(v>0?';min-width:3px':'')+'"></div></div>';
-  return '<div>'+items.map(i=>'<div class="hbar-row"><div class="hbar-label">'+esc(i.label)+'</div><div class="hbar-pair">'+bar(i.a,colorA)+bar(i.b,colorB)+'</div><div class="hbar-val two">'+i.a+'<br>'+i.b+'</div></div>').join('')+'</div>'
-    +legendHTML([{name:nameA,color:colorA},{name:nameB,color:colorB}]);
+
+function pairBarChart(items, nameA, colorA, nameB, colorB){
+  if(!items.length || items.every(i => !i.a && !i.b)) return emptyChart('Aún no hay cupones emitidos para mostrar.');
+  const max = Math.max(...items.map(i => Math.max(i.a, i.b)), 1);
+  const bar = (v, c) => '<div class="hbar-track"><div class="hbar-fill" style="width:' + (v / max * 100).toFixed(1) + '%;background:' + c + (v > 0 ? ';min-width:6px' : '') + '"></div></div>';
+  return '<div>' + items.map(i =>
+    '<div class="hbar-row">' +
+      '<div class="hbar-label">' + esc(i.label) + '</div>' +
+      '<div class="hbar-pair">' + bar(i.a, colorA) + bar(i.b, colorB) + '</div>' +
+      '<div class="hbar-val two">' + i.a + '<br>' + i.b + '</div>' +
+    '</div>'
+  ).join('') + '</div>' + legendHTML([{ name: nameA, color: colorA }, { name: nameB, color: colorB }]);
 }
-function buildDailySeries(items,names){
-  const MS=864e5, todayKey=ecDayKey(Date.now());
-  const rows=items.map(i=>({dk:ecDayKey(i.at),key:i.key})).filter(i=>i.dk);
-  let n=7;
+
+function buildDailySeries(items, names){
+  const MS = 864e5, todayKey = ecDayKey(Date.now());
+  const rows = items.map(i => ({ dk: ecDayKey(i.at), key: i.key })).filter(i => i.dk);
+  let n = 14;
   if(rows.length){
-    const first=rows.map(i=>i.dk).sort()[0];
-    const diff=Math.round((Date.parse(todayKey+'T00:00:00Z')-Date.parse(first+'T00:00:00Z'))/MS);
-    n=Math.min(30,Math.max(7,diff+1));
+    const first = rows.map(i => i.dk).sort()[0];
+    const diff = Math.round((Date.parse(todayKey + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / MS);
+    n = Math.min(30, Math.max(7, diff + 1));
   }
-  const dayKeys=[];
-  for(let i=n-1;i>=0;i--)dayKeys.push(ecDayKey(Date.now()-i*MS));
-  const series=names.map((name,idx)=>({name,color:chartColor(idx),values:dayKeys.map(dk=>rows.filter(r=>r.dk===dk&&r.key===name).length)}));
-  return {dayKeys,series};
+  const dayKeys = [];
+  for(let i = n - 1; i >= 0; i--) dayKeys.push(ecDayKey(Date.now() - i * MS));
+  const series = names.map((name, idx) => ({
+    name,
+    color: chartColor(idx),
+    values: dayKeys.map(dk => rows.filter(r => r.dk === dk && r.key === name).length)
+  }));
+  return { dayKeys, series };
 }
-function stackedDailyChart(dayKeys,series){
-  const n=dayKeys.length;
-  const totals=dayKeys.map((_,i)=>series.reduce((sum,x)=>sum+x.values[i],0));
-  if(!totals.some(t=>t>0))return emptyChart('Aún no hay canjes confirmados para mostrar en el tiempo.');
-  const W=640,H=250,pl=34,pr=8,pt=10,pb=30;
-  const maxT=Math.max(...totals);
-  const step=Math.max(1,Math.ceil(maxT/4));
-  const yMax=Math.ceil(maxT/step)*step;
-  const iw=W-pl-pr, ih=H-pt-pb, bw=iw/n, barW=Math.min(34,bw*0.68);
-  const fmt=dk=>dk.slice(8)+'/'+dk.slice(5,7);
-  let g='';
-  for(let v=0;v<=yMax;v+=step){
-    const y=pt+ih-(v/yMax)*ih;
-    g+='<line x1="'+pl+'" x2="'+(W-pr)+'" y1="'+y+'" y2="'+y+'" stroke="#f0e5dc"/><text x="'+(pl-6)+'" y="'+(y+3)+'" text-anchor="end" font-size="10" fill="#806c5c">'+v+'</text>';
+
+function stackedDailyChart(dayKeys, series){
+  const n = dayKeys.length;
+  const totals = dayKeys.map((_, i) => series.reduce((sum, x) => sum + x.values[i], 0));
+  if(!totals.some(t => t > 0)) return emptyChart('Aún no hay canjes confirmados para mostrar en el tiempo.');
+  const W = 680, H = 240, pl = 36, pr = 10, pt = 12, pb = 30;
+  const maxT = Math.max(...totals);
+  const step = Math.max(1, Math.ceil(maxT / 4));
+  const yMax = Math.ceil(maxT / step) * step;
+  const iw = W - pl - pr, ih = H - pt - pb, bw = iw / n, barW = Math.min(32, bw * 0.65);
+  const fmt = dk => dk.slice(8) + '/' + dk.slice(5, 7);
+  let g = '';
+  for(let v = 0; v <= yMax; v += step){
+    const y = pt + ih - (v / yMax) * ih;
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#efe3d8" stroke-dasharray="3 3"/><text x="' + (pl - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="10" fill="#7b726b">' + v + '</text>';
   }
-  const every=Math.max(1,Math.ceil(n/10));
-  dayKeys.forEach((dk,i)=>{
-    const cx=pl+bw*i+bw/2;
-    let acc=0;
-    series.forEach(sr=>{
-      const v=sr.values[i];
-      if(!v)return;
-      const h=(v/yMax)*ih, y=pt+ih-((acc+v)/yMax)*ih;
-      acc+=v;
-      g+='<rect x="'+(cx-barW/2).toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+barW.toFixed(1)+'" height="'+h.toFixed(1)+'" fill="'+sr.color+'" rx="2"><title>'+esc(sr.name)+': '+v+' canje(s) · '+fmt(dk)+'</title></rect>';
+  const every = Math.max(1, Math.ceil(n / 10));
+  dayKeys.forEach((dk, i) => {
+    const cx = pl + bw * i + bw / 2;
+    let acc = 0;
+    series.forEach(sr => {
+      const v = sr.values[i];
+      if(!v) return;
+      const h = (v / yMax) * ih, y = pt + ih - ((acc + v) / yMax) * ih;
+      acc += v;
+      g += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="' + sr.color + '" rx="3"><title>' + esc(sr.name) + ': ' + v + ' canje(s) · ' + fmt(dk) + '</title></rect>';
     });
-    if((n-1-i)%every===0)g+='<text x="'+cx.toFixed(1)+'" y="'+(H-10)+'" text-anchor="middle" font-size="10" fill="#806c5c">'+fmt(dk)+'</text>';
+    if((n - 1 - i) % every === 0) g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="#7b726b">' + fmt(dk) + '</text>';
   });
-  return '<svg class="chartsvg" viewBox="0 0 '+W+' '+H+'" role="img" aria-label="Cupones canjeados por día">'+g+'</svg>'+legendHTML(series.map(x=>({name:x.name,color:x.color})))+'<p class="codehint" style="margin-bottom:0">Últimos '+n+' días</p>';
+  return '<svg class="chartsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Cupones canjeados por día">' + g + '</svg>' + legendHTML(series.map(x => ({ name: x.name, color: x.color })));
+}
+
+function newClientsDailyChart(users){
+  const MS = 864e5, todayKey = ecDayKey(Date.now());
+  const validDates = (users || []).map(u => ecDayKey(u.created_at)).filter(Boolean);
+  let n = 14;
+  if(validDates.length){
+    const first = validDates.slice().sort()[0];
+    const diff = Math.round((Date.parse(todayKey + 'T00:00:00Z') - Date.parse(first + 'T00:00:00Z')) / MS);
+    n = Math.min(30, Math.max(7, diff + 1));
+  }
+  const dayKeys = [];
+  for(let i = n - 1; i >= 0; i--) dayKeys.push(ecDayKey(Date.now() - i * MS));
+  const counts = dayKeys.map(dk => validDates.filter(d => d === dk).length);
+
+  if(!counts.some(v => v > 0)){
+    return emptyChart('Aún no hay registros de clientes con fecha de creación para graficar.');
+  }
+
+  const W = 680, H = 220, pl = 36, pr = 10, pt = 14, pb = 30;
+  const maxT = Math.max(...counts);
+  const step = Math.max(1, Math.ceil(maxT / 4));
+  const yMax = Math.ceil(maxT / step) * step;
+  const iw = W - pl - pr, ih = H - pt - pb, bw = iw / n, barW = Math.min(30, bw * 0.62);
+  const fmt = dk => dk.slice(8) + '/' + dk.slice(5, 7);
+
+  let g = '<defs><linearGradient id="cliGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#2563eb"/><stop offset="100%" stop-color="#60a5fa"/></linearGradient></defs>';
+  for(let v = 0; v <= yMax; v += step){
+    const y = pt + ih - (v / yMax) * ih;
+    g += '<line x1="' + pl + '" x2="' + (W - pr) + '" y1="' + y + '" y2="' + y + '" stroke="#efe3d8" stroke-dasharray="3 3"/><text x="' + (pl - 7) + '" y="' + (y + 3) + '" text-anchor="end" font-size="10" fill="#7b726b">' + v + '</text>';
+  }
+  const every = Math.max(1, Math.ceil(n / 10));
+  dayKeys.forEach((dk, i) => {
+    const cx = pl + bw * i + bw / 2;
+    const v = counts[i];
+    if(v > 0){
+      const h = (v / yMax) * ih, y = pt + ih - h;
+      g += '<rect x="' + (cx - barW / 2).toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + barW.toFixed(1) + '" height="' + h.toFixed(1) + '" fill="url(#cliGrad)" rx="4"><title>' + fmt(dk) + ': ' + v + ' cliente(s) nuevo(s)</title></rect>';
+      g += '<text x="' + cx.toFixed(1) + '" y="' + Math.max(11, y - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" font-weight="800" fill="#1e40af">' + v + '</text>';
+    }
+    if((n - 1 - i) % every === 0){
+      g += '<text x="' + cx.toFixed(1) + '" y="' + (H - 10) + '" text-anchor="middle" font-size="10" fill="#7b726b">' + fmt(dk) + '</text>';
+    }
+  });
+  return '<svg class="chartsvg" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Clientes nuevos por día">' + g + '</svg>' +
+    legendHTML([{ name: 'Clientes nuevos registrados por día (últimos ' + n + ' días)', color: '#2563eb' }]);
 }
 
 function togglePasswordVisibility(inputId, btnEl) {
@@ -305,48 +658,55 @@ function togglePasswordVisibility(inputId, btnEl) {
 }
 
 function adminLogin(e){
-  e.preventDefault();
-  const u = document.getElementById('adminUser').value;
-  const p = document.getElementById('adminPass').value;
-  const errBox = document.getElementById('adminLoginErr');
-  
-  if(u !== DEMO.admin.user || p !== DEMO.admin.pass){
+  if(e && e.preventDefault) e.preventDefault();
+  const u = ($('#adminUser')?.value || '').trim().toLowerCase();
+  const p = ($('#adminPass')?.value || '').trim();
+  const errBox = $('#adminLoginErr');
+
+  if(u !== ADMIN_CRED.user || p !== ADMIN_CRED.pass){
     if(errBox) errBox.style.display = 'block';
     return;
   }
   if(errBox) errBox.style.display = 'none';
-  
-  currentUser = { role: 'admin', user: 'admin' };
-  document.getElementById('adminNavRight').classList.remove('hidden');
+
+  currentUser = { role: 'admin', user: ADMIN_CRED.user };
+  $('#adminNavRight').classList.remove('hide');
   showView('admin');
-  toast('Bienvenido al panel de administración');
+  toast('Acceso concedido');
 }
 
 function logout(){
   currentUser = null;
-  document.getElementById('adminNavRight').classList.add('hidden');
+  if($('#adminUser')) $('#adminUser').value = '';
+  if($('#adminPass')) $('#adminPass').value = '';
+  if($('#adminLoginErr')) $('#adminLoginErr').style.display = 'none';
+  $('#adminNavRight').classList.add('hide');
   showView('adminLogin');
   toast('Sesión cerrada');
 }
 
 function showView(name){
-  document.querySelectorAll('.view').forEach(v=>v.classList.add('hidden'));
-  const el=document.getElementById(name+'View');
-  if(el)el.classList.remove('hidden');
-  window.scrollTo({top:0,behavior:'smooth'});
-  if(name==='admin') renderAdmin('summary');
+  $('#adminLoginView').classList.add('hide');
+  $('#adminView').classList.add('hide');
+  const el = $('#' + name + 'View');
+  if(el) el.classList.remove('hide');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if(name === 'admin') renderAdmin('summary');
 }
 
-function adminSummaryHTML(coupons, events, merchants){
+function adminSummaryHTML(coupons, events, merchants, users){
   const redeemedAll = coupons.filter(c => c.status === 'REDEEMED');
+  const todayKey = ecDayKey(Date.now());
+  const newToday = (users || []).filter(u => ecDayKey(u.created_at) === todayKey).length;
 
   const nameById = {};
-  offers.forEach(o => { nameById[o.merchantId] = o.shop; });
+  offers.forEach(o => { if(o.merchant_id) nameById[o.merchant_id] = o.shop; });
   merchants.forEach(m => { nameById[m.id] = m.name; });
   coupons.forEach(c => { if(c.merchant_id && !nameById[c.merchant_id]) nameById[c.merchant_id] = c.merchant || c.merchant_id; });
 
   const stats = Object.keys(nameById).map(id => ({
-    id, name: nameById[id],
+    id,
+    name: nameById[id],
     issued: coupons.filter(c => c.merchant_id === id).length,
     redeemed: coupons.filter(c => c.merchant_id === id && c.status === 'REDEEMED').length
   })).sort((a,b) => b.redeemed - a.redeemed || b.issued - a.issued || a.name.localeCompare(b.name));
@@ -354,133 +714,164 @@ function adminSummaryHTML(coupons, events, merchants){
   const TOP = 8;
   const top = stats.slice(0, TOP), rest = stats.slice(TOP);
   const topIds = new Set(top.map(x => x.id));
-  const note = rest.length ? `<p class="codehint" style="margin-bottom:0">Se muestran los ${TOP} comercios con más canjes.</p>` : '';
+  const note = rest.length ? `<p class="sub" style="margin-top:8px">Se muestran los ${TOP} comercios con mayor actividad.</p>` : '';
 
-  const rankItems = top.map((x,i) => ({ label:x.name, value:x.redeemed, color:chartColor(i) }));
-  const pairItems = top.map(x => ({ label:x.name, a:x.issued, b:x.redeemed }));
+  const rankItems = top.map((x,i) => ({ label: x.name, value: x.redeemed, color: chartColor(i) }));
+  const pairItems = top.map(x => ({ label: x.name, a: x.issued, b: x.redeemed }));
   const dailyNames = top.map(x => x.name).concat(rest.length ? ['Otros'] : []);
-  const daily = buildDailySeries(redeemedAll.map(c => ({ at:redeemedDate(c, events), key: topIds.has(c.merchant_id) ? nameById[c.merchant_id] : 'Otros' })), dailyNames);
+  const daily = buildDailySeries(
+    redeemedAll.map(c => ({ at: redeemedDate(c, events), key: topIds.has(c.merchant_id) ? nameById[c.merchant_id] : 'Otros' })),
+    dailyNames
+  );
 
   return `
     <h2>Resumen General</h2>
-    <p class="sub">Panorama de todos los comercios de Cuponeraff.</p>
-    <div class="grid3">
-      <div class="metric"><span>Cupones emitidos</span><strong>${coupons.length}</strong></div>
-      <div class="metric"><span>Canjes confirmados</span><strong>${redeemedAll.length}</strong></div>
-      <div class="metric"><span>Lecturas</span><strong>${events.length}</strong></div>
+    <p class="sub" style="margin-bottom:14px">Panorama global de crecimiento, clientes y canjes de Cuponeraff.</p>
+
+    <div class="g4">
+      <div class="kpi" style="--accent:#2563eb;--bg-soft:#eff6ff">
+        <div class="kpi-top"><span>Clientes registrados</span><div class="kpi-ico">👥</div></div>
+        <strong>${(users || []).length}</strong>
+        <small>+${newToday} hoy</small>
+      </div>
+      <div class="kpi" style="--accent:#0891b2;--bg-soft:#ecfeff">
+        <div class="kpi-top"><span>Cupones emitidos</span><div class="kpi-ico">🎟️</div></div>
+        <strong>${coupons.length}</strong>
+        <small>Total generados</small>
+      </div>
+      <div class="kpi" style="--accent:#16a36a;--bg-soft:#ecfdf5">
+        <div class="kpi-top"><span>Canjes confirmados</span><div class="kpi-ico">✅</div></div>
+        <strong>${redeemedAll.length}</strong>
+        <small>${coupons.length ? Math.round((redeemedAll.length / coupons.length) * 100) : 0}% de conversión</small>
+      </div>
+      <div class="kpi" style="--accent:#f47721;--bg-soft:#fff3e8">
+        <div class="kpi-top"><span>Lecturas QR / Código</span><div class="kpi-ico">📲</div></div>
+        <strong>${events.length}</strong>
+        <small>Validaciones totales</small>
+      </div>
     </div>
-    <div class="chartbox">
-      <h3>1. ¿Qué comercio canjea más cupones?</h3>
-      <p class="sub">Ranking de comercios por cupones canjeados.</p>
-      ${hBarChart(rankItems)}${note}
-    </div>
-    <div class="chartbox">
-      <h3>2. ¿Cómo evolucionan los canjes en el tiempo?</h3>
-      <p class="sub">Canjes por día; cada color es un comercio.</p>
-      ${stackedDailyChart(daily.dayKeys, daily.series)}
-    </div>
-    <div class="chartbox">
-      <h3>3. Cupones emitidos vs. canjeados por comercio</h3>
-      <p class="sub">Compara cuántos cupones se solicitan y cuántos realmente se canjean.</p>
-      ${pairBarChart(pairItems, 'Emitidos', '#2868a8', 'Canjeados', '#f47721')}${note}
+
+    <div class="charts-grid">
+      <div class="chartbox">
+        <h3>1. Trazabilidad de clientes nuevos por día</h3>
+        <p class="sub">Registro diario de clientes nuevos en la plataforma.</p>
+        ${newClientsDailyChart(users)}
+      </div>
+
+      <div class="chartbox">
+        <h3>2. Ranking de comercios por cupones canjeados</h3>
+        <p class="sub">Comercios con mayor volumen de redenciones confirmadas.</p>
+        ${hBarChart(rankItems)}${note}
+      </div>
+
+      <div class="chartbox">
+        <h3>3. Evolución de canjes en el tiempo</h3>
+        <p class="sub">Canjes diarios apilados por comercio.</p>
+        ${stackedDailyChart(daily.dayKeys, daily.series)}
+      </div>
+
+      <div class="chartbox">
+        <h3>4. Cupones emitidos vs. canjeados por comercio</h3>
+        <p class="sub">Comparativa entre demanda de cupones y canjes efectivos.</p>
+        ${pairBarChart(pairItems, 'Emitidos', '#2563eb', 'Canjeados', '#f47721')}${note}
+      </div>
     </div>
   `;
 }
 
 async function renderAdmin(tab){
   let coupons = [], events = [], merchantRequests = [], merchants = [], users = [];
-  if(_supabase) {
+  if(db) {
     try {
-      const r1 = await _supabase.from('coupons').select('*'); if(r1.data) coupons = r1.data;
-      const r2 = await _supabase.from('events').select('*'); if(r2.data) events = r2.data;
-      const r3 = await _supabase.from('merchant_requests').select('*'); if(r3.data) merchantRequests = r3.data;
-      const r4 = await _supabase.from('merchants').select('*'); if(r4.data) merchants = r4.data;
-      const r5 = await _supabase.from('users').select('*'); if(r5.data) users = r5.data;
-      const r6 = await _supabase.from('promotions').select('*'); if(r6.data) offers = r6.data;
-    } catch(e){}
+      const r1 = await db.from('coupons').select('*'); if(r1.data) coupons = r1.data;
+      const r2 = await db.from('events').select('*').order('at', { ascending: false }); if(r2.data) events = r2.data;
+      const r3 = await db.from('merchant_requests').select('*'); if(r3.data) merchantRequests = r3.data;
+      const r4 = await db.from('merchants').select('*'); if(r4.data) merchants = r4.data;
+      const r5 = await db.from('users').select('*'); if(r5.data) users = r5.data;
+      const r6 = await db.from('promotions').select('*'); if(r6.data) offers = r6.data;
+    } catch(e){ console.error(e); }
   }
 
-  const buttons=document.querySelectorAll('#adminView .tabs .chip');
-  buttons.forEach(b=>b.classList.toggle('active',
-    (tab==='summary'&&b.textContent.includes('Resumen General'))||
-    (tab==='scans'&&b.textContent.includes('Lecturas'))||
-    (tab==='coupons'&&b.textContent.includes('cupones'))||
-    (tab==='merchants'&&b.textContent.includes('Comercios'))||
-    (tab==='requests'&&b.textContent.includes('Solicitudes'))||
-    (tab==='createMerchant'&&b.textContent.includes('Crear Comercio'))||
-    (tab==='clientPayments'&&b.textContent.includes('Aprobar Pagos'))||
-    (tab==='addPromotion'&&b.textContent.includes('Agregar Promoción'))
-  ));
+  const tabMap = {
+    summary: 0, addPromotion: 1, merchants: 2, createMerchant: 3,
+    requests: 4, clientPayments: 5, coupons: 6, scans: 7
+  };
+  document.querySelectorAll('#adminView .tabs .chip').forEach((b, idx) => {
+    b.classList.toggle('on', idx === tabMap[tab]);
+  });
 
-  const el=document.getElementById('adminContent');
-  if(tab==='summary'){
-    el.innerHTML=adminSummaryHTML(coupons,events,merchants);
-  }else if(tab==='scans'){
-    el.innerHTML='<h2>Registro global de lecturas</h2><div class="tablewrap"><table><thead><tr><th>Fecha Ecuador</th><th>Comercio</th><th>Usuario</th><th>Resultado</th></tr></thead><tbody>'+events.map(x=>`<tr><td>${formatEcuadorDate(x.at)}</td><td>${esc(x.merchant)}</td><td>${esc(x.actor)}</td><td>${translateResult(x.result)}</td></tr>`).join('')+'</tbody></table></div>';
-  }else if(tab==='coupons'){
-    el.innerHTML='<h2>Todos los cupones</h2><div class="tablewrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Comercio</th><th>Estado</th></tr></thead><tbody>'+coupons.map(c=>`<tr><td>${esc(c.short_code)}</td><td>${esc(c.client)}</td><td>${esc(c.merchant)}</td><td>${c.status}</td></tr>`).join('')+'</tbody></table></div>';
-  }else if(tab==='merchants'){
-    el.innerHTML='<h2>Comercios registrados</h2><div class="tablewrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Usuario</th><th>Sucursal</th><th>Ubicación (Lat, Lng)</th></tr></thead><tbody>'+merchants.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.name)}</td><td>${esc(m.username)}</td><td>${esc(m.branch||'Principal')}</td><td>${m.lat||'-0.1742'}, ${m.lng||'-78.4845'}</td></tr>`).join('')+'</tbody></table></div>';
-  }else if(tab==='requests'){
+  const el = $('#adminContent');
+  if(!el) return;
+
+  if(tab === 'summary'){
+    el.innerHTML = adminSummaryHTML(coupons, events, merchants, users);
+  } else if(tab === 'scans'){
+    el.innerHTML = '<h2>Registro global de lecturas</h2><p class="sub">Historial de validaciones y canjes en comercios.</p><div class="tablewrap"><table><thead><tr><th>Fecha Ecuador</th><th>Comercio</th><th>Cuenta</th><th>Resultado</th></tr></thead><tbody>' +
+      (events.length ? events.map(x => `<tr><td>${formatEcuadorDate(x.at)}</td><td>${esc(x.merchant)}</td><td>${esc(x.actor)}</td><td>${translateResult(x.result)}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center">Sin registros.</td></tr>') +
+      '</tbody></table></div>';
+  } else if(tab === 'coupons'){
+    el.innerHTML = '<h2>Todos los cupones</h2><p class="sub">Listado completo de cupones generados por los clientes.</p><div class="tablewrap"><table><thead><tr><th>Código</th><th>Cliente</th><th>Comercio</th><th>Oferta</th><th>Estado</th></tr></thead><tbody>' +
+      (coupons.length ? coupons.map(c => `<tr><td><b>${esc(c.short_code)}</b></td><td>${esc(c.client)}</td><td>${esc(c.merchant)}</td><td>${esc(c.offer || '')}</td><td><span class="pill ${c.status==='ACTIVE'?'p-ok':'p-used'}">${esc(c.status)}</span></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center">Sin cupones registrados.</td></tr>') +
+      '</tbody></table></div>';
+  } else if(tab === 'merchants'){
+    el.innerHTML = '<h2>Comercios registrados</h2><p class="sub">Directorio de aliados activos y sus coordenadas en el mapa.</p><div class="tablewrap"><table><thead><tr><th>ID</th><th>Nombre</th><th>Acceso</th><th>Sucursal</th><th>Ubicación (Lat, Lng)</th></tr></thead><tbody>' +
+      (merchants.length ? merchants.map(m => `<tr><td><b>${esc(m.id)}</b></td><td>${esc(m.name)}</td><td>${esc(m.username)}</td><td>${esc(m.branch || 'Principal')}</td><td>${m.lat || '-0.1742'}, ${m.lng || '-78.4845'}</td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center">No hay comercios registrados.</td></tr>') +
+      '</tbody></table></div>';
+  } else if(tab === 'requests'){
     const pendingReqs = merchantRequests.filter(r => !r.status || r.status.toUpperCase() === 'PENDIENTE');
-    el.innerHTML='<h2>Solicitudes de comercios socios</h2><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Comercio</th><th>Correo</th><th>Celular</th><th>Acción</th></tr></thead><tbody>'+(pendingReqs.length ? pendingReqs.map(r=>`<tr><td>${formatEcuadorDate(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td><button class="btn small" onclick="openAdminMerchantModal('${r.id}','${esc(r.name)}','${esc(r.address)}')">Editar y Registrar Comercio</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center">No hay solicitudes pendientes.</td></tr>')+'</tbody></table></div>';
-  }else if(tab==='createMerchant'){
-    el.innerHTML=`
+    el.innerHTML = '<h2>Solicitudes de comercios socios</h2><p class="sub">Aprueba nuevos comercios y configura su ubicación.</p><div class="tablewrap"><table><thead><tr><th>Fecha</th><th>Comercio</th><th>Correo</th><th>Celular</th><th>Acción</th></tr></thead><tbody>' +
+      (pendingReqs.length ? pendingReqs.map(r => `<tr><td>${formatEcuadorDate(r.created_at)}</td><td>${esc(r.name)}</td><td>${esc(r.email)}</td><td>${esc(r.phone)}</td><td><button class="btn sm" onclick="openAdminMerchantModal('${esc(r.id)}','${esc(r.name)}','${esc(r.address || '')}')">Editar y Registrar</button></td></tr>`).join('') : '<tr><td colspan="5" style="text-align:center">No hay solicitudes pendientes.</td></tr>') +
+      '</tbody></table></div>';
+  } else if(tab === 'createMerchant'){
+    el.innerHTML = `
       <h2>Crear comercio manualmente</h2>
-      <p class="sub">Registra un comercio en el sistema. El ID y la contraseña se generan automáticamente.</p>
+      <p class="sub">Registra un comercio en el sistema. El ID y la clave inicial se generan automáticamente.</p>
       <form onsubmit="adminCreateMerchantDirect(event)">
-        <div class="grid2">
-          <div class="formrow"><label>ID Único (Automático)</label><input class="field" id="directMerchId" value="Cargando..." readonly style="background-color: #f1f5f9; cursor: not-allowed; font-weight: bold;"></div>
-          <div class="formrow"><label>Nombre del comercio</label><input class="field" id="directMerchName" placeholder="Ej. Don Burger" required></div>
+        <div class="g2">
+          <div><label class="form-lbl">ID Único (Automático)</label><input class="field" id="directMerchId" value="Cargando..." readonly></div>
+          <div><label class="form-lbl">Nombre del comercio</label><input class="field" id="directMerchName" placeholder="Ej. Don Burger" required></div>
         </div>
-        <div class="grid2">
-          <div class="formrow"><label>Usuario de acceso</label><input class="field" id="directMerchUser" placeholder="Ej. donburger" required></div>
-          <div class="formrow"><label>Contraseña (Predeterminada)</label><input class="field" id="directMerchPass" type="text" value="comercio123" readonly style="background-color: #f1f5f9; cursor: not-allowed;"></div>
+        <div class="g2">
+          <div><label class="form-lbl">Acceso de comercio</label><input class="field" id="directMerchUser" placeholder="Ej. donburger" required></div>
+          <div><label class="form-lbl">Clave inicial</label><input class="field" id="directMerchPass" type="text" value="comercio123" readonly></div>
         </div>
-        <div class="grid2">
-          <div class="formrow"><label>Categoría</label>
+        <div class="g2">
+          <div><label class="form-lbl">Categoría</label>
             <select class="field" id="directMerchCategory" required>
               <option value="" disabled selected>-- Elige una categoría --</option>
               <option value="🍔 Hamburguesas">🍔 Hamburguesas</option>
               <option value="🍕 Pizza">🍕 Pizza</option>
-              <option value="☕ Cafetería">☕ Cafetería</option>
-              <option value="🍰 Repostería">🍰 Repostería</option>
-              <option value="🥩 Carnes y Asados">🥩 Carnes y Asados</option>
+              <option value="☕ Cafeterías">☕ Cafeterías</option>
+              <option value="🍰 Postres">🍰 Postres</option>
             </select>
           </div>
-          <div class="formrow"><label>Sucursal / Zona</label><input class="field" id="directMerchBranch" placeholder="Ej. La Carolina" required></div>
+          <div><label class="form-lbl">Sucursal / Zona</label><input class="field" id="directMerchBranch" placeholder="Ej. La Carolina" required></div>
         </div>
-        <div class="formrow"><label>Dirección física (Calles)</label><input class="field" id="directMerchAddress" placeholder="Ej. Av. Shyris y NNUU" required></div>
-        <div class="grid2">
-          <div class="formrow"><label>Latitud</label><input class="field" id="directMerchLat" type="number" step="any" required value="-0.1742"></div>
-          <div class="formrow"><label>Longitud</label><input class="field" id="directMerchLng" type="number" step="any" required value="-78.4845"></div>
+        <label class="form-lbl">Dirección física (Calles)</label>
+        <input class="field" id="directMerchAddress" placeholder="Ej. Av. Shyris y NNUU" required>
+        <div class="g2">
+          <div><label class="form-lbl">Latitud</label><input class="field" id="directMerchLat" type="number" step="any" required value="-0.1742"></div>
+          <div><label class="form-lbl">Longitud</label><input class="field" id="directMerchLng" type="number" step="any" required value="-78.4845"></div>
         </div>
-        <button class="btn green" style="margin-top:10px;width:100%">Guardar comercio en Supabase</button>
+        <button class="btn gr" style="margin-top:16px">Guardar comercio</button>
       </form>
     `;
-    (async () => {
-      let nextId = 'm1';
-      if(_supabase) {
-        try {
-          const { data } = await _supabase.from('merchants').select('id');
-          if(data && data.length > 0) {
-            const maxNum = data.reduce((max, m) => {
-              if (!m.id) return max;
-              const match = m.id.match(/^m(\d+)$/i);
-              return match ? Math.max(max, parseInt(match[1], 10)) : max;
-            }, 0);
-            nextId = 'm' + (maxNum + 1);
-          }
-        } catch(err) {}
-      }
-      const idField = document.getElementById('directMerchId');
-      if(idField) idField.value = nextId;
-    })();
-  }else if(tab==='clientPayments'){
+    let nextId = 'm1';
+    if(merchants && merchants.length > 0){
+      const maxNum = merchants.reduce((max, m) => {
+        if(!m.id) return max;
+        const match = String(m.id).match(/^m(\d+)$/i);
+        return match ? Math.max(max, parseInt(match[1], 10)) : max;
+      }, 0);
+      nextId = 'm' + (maxNum + 1);
+    }
+    const idField = $('#directMerchId');
+    if(idField) idField.value = nextId;
+  } else if(tab === 'clientPayments'){
     const pendingClients = users.filter(u => u.plan !== 'free' && u.status === 'pendiente_pago');
-    el.innerHTML=`
+    el.innerHTML = `
       <h2>Aprobación de pagos de clientes</h2>
-      <p class="sub">Revisa los 4 dígitos del comprobante del Banco Pichincha y aprueba la cuenta.</p>
+      <p class="sub">Revisa los dígitos del comprobante y activa la suscripción del cliente.</p>
       <div class="tablewrap">
         <table>
           <thead><tr><th>Cliente</th><th>Plan</th><th>Correo</th><th>Dígitos Comprobante</th><th>Acción</th></tr></thead>
@@ -488,116 +879,138 @@ async function renderAdmin(tab){
             ${pendingClients.length ? pendingClients.map(cl => `
               <tr>
                 <td>${esc(cl.first)} ${esc(cl.last)}</td>
-                <td>${esc(cl.plan)}</td>
+                <td><span class="pill p-pend">${esc(cl.plan)}</span></td>
                 <td>${esc(cl.email)}</td>
                 <td><b>${esc(cl.comprobante_digits || 'N/A')}</b></td>
-                <td><button class="btn small green" onclick="approveClientPayment('${cl.email}')">Aprobar y activar cuenta</button></td>
+                <td><button class="btn sm gr" onclick="approveClientPayment('${esc(cl.email)}')">Aprobar y activar</button></td>
               </tr>
             `).join('') : '<tr><td colspan="5" style="text-align:center">No hay pagos pendientes por aprobar.</td></tr>'}
           </tbody>
         </table>
       </div>
     `;
-  }else if(tab==='addPromotion'){
+  } else if(tab === 'addPromotion'){
     const merchantOptions = merchants.map(m => `
       <option value="${esc(m.id)}" data-name="${esc(m.name)}" data-branch="${esc(m.branch || '')}" data-category="${esc(m.category || '')}">
         ${esc(m.name)} - ${esc(m.branch || 'Sin sucursal')}
       </option>
     `).join('');
 
+    const checklistHTML = DEFAULT_TERMS.map((txt, idx) => `
+      <label class="term-item">
+        <input type="checkbox" name="promoTermChk" value="${esc(txt)}" ${idx < 3 ? 'checked' : ''}>
+        <span>${esc(txt)}</span>
+      </label>
+    `).join('');
+
     el.innerHTML = `
       <h2>Agregar nueva promoción</h2>
-      <p class="sub">Selecciona un comercio y completa la información de su nueva campaña.</p>
+      <p class="sub">Selecciona un comercio, configura la oferta y marca los términos y condiciones aplicables.</p>
       <form onsubmit="adminCreatePromotion(event)">
-        <div class="grid2">
-          <div class="formrow"><label>ID de promoción (Automático)</label><input class="field" id="promoId" value="Cargando..." readonly style="background:#f1f5f9;cursor:not-allowed;font-weight:bold;"></div>
-          <div class="formrow"><label>Comercio</label>
+        <div class="g2">
+          <div><label class="form-lbl">ID de promoción (Automático)</label><input class="field" id="promoId" value="Cargando..." readonly></div>
+          <div><label class="form-lbl">Comercio</label>
             <select class="field" id="promoMerchantSelect" onchange="fillPromotionMerchantData()" required>
               <option value="">-- Selecciona un comercio --</option>
               ${merchantOptions}
             </select>
           </div>
         </div>
-        <div class="grid2">
-          <div class="formrow"><label>Merchant ID</label><input class="field" id="promoMerchantId" readonly required></div>
-          <div class="formrow"><label>Nombre del comercio (Shop)</label><input class="field" id="promoShop" readonly required></div>
+        <div class="g2">
+          <div><label class="form-lbl">Merchant ID</label><input class="field" id="promoMerchantId" readonly required></div>
+          <div><label class="form-lbl">Nombre del comercio</label><input class="field" id="promoShop" readonly required></div>
         </div>
-        <div class="grid2">
-          <div class="formrow"><label>Sucursal (Branch)</label><input class="field" id="promoBranch" readonly></div>
-          <div class="formrow"><label>Categoría</label><input class="field" id="promoCategory" readonly></div>
+        <div class="g2">
+          <div><label class="form-lbl">Sucursal</label><input class="field" id="promoBranch" readonly></div>
+          <div><label class="form-lbl">Categoría</label><input class="field" id="promoCategory" readonly></div>
         </div>
-        <div class="grid2">
-          <div class="formrow"><label>Descuento (Discount)</label><input class="field" id="promoDiscount" placeholder="Ej. 30% OFF" required></div>
-          <div class="formrow"><label>Calificación (Rating)</label><input class="field" id="promoRating" type="number" min="0" max="5" step="0.1" placeholder="Ej. 4.8"></div>
+        <div class="g2">
+          <div><label class="form-lbl">Descuento</label><input class="field" id="promoDiscount" placeholder="Ej. 30% OFF o 2x1" required></div>
+          <div><label class="form-lbl">Calificación</label><input class="field" id="promoRating" type="number" min="0" max="5" step="0.1" placeholder="Ej. 4.8"></div>
         </div>
-        <div class="formrow"><label>Oferta (Offer)</label><input class="field" id="promoOffer" placeholder="Ej. 30% de descuento en hamburguesas seleccionadas" required></div>
-        <div class="formrow"><label>Imagen (URL)</label><input class="field" id="promoImage" type="url" placeholder="https://..." required></div>
-        <div class="formrow"><label>Descripción</label><textarea class="field" id="promoDescription" placeholder="Describe brevemente la promoción..."></textarea></div>
-        <div class="grid2">
-          <div class="formrow"><label>Fecha de expiración (Expires)</label><input class="field" id="promoExpires" placeholder="Ej. 30 nov. 2026"></div>
-          <div class="formrow"><label>Fecha de expiración ISO (Expires ISO)</label><input class="field" id="promoExpiresISO" type="date" required></div>
+        <label class="form-lbl">Oferta (Título corto)</label>
+        <input class="field" id="promoOffer" placeholder="Ej. 30% de descuento en hamburguesas seleccionadas" required>
+        <label class="form-lbl">Imagen (URL)</label>
+        <input class="field" id="promoImage" type="url" placeholder="https://..." required>
+        <label class="form-lbl">Descripción</label>
+        <textarea class="field" id="promoDescription" rows="2" placeholder="Describe brevemente la promoción..."></textarea>
+        <div class="g2">
+          <div><label class="form-lbl">Fecha de expiración (Texto visible)</label><input class="field" id="promoExpires" placeholder="Ej. 31 ene. 2027"></div>
+          <div><label class="form-lbl">Fecha de expiración (Calendario)</label><input class="field" id="promoExpiresISO" type="date" required></div>
         </div>
-        <div class="grid2">
-          <div class="formrow"><label>Válido en (Valid At)</label><input class="field" id="promoValidAt" placeholder="Ej. Sucursal La Carolina"></div>
-          <div class="formrow"><label>Estado de la promoción (Active)</label>
+        <div class="g2">
+          <div><label class="form-lbl">Válido en</label><input class="field" id="promoValidAt" placeholder="Ej. Sucursal La Carolina"></div>
+          <div><label class="form-lbl">Estado de la promoción</label>
             <select class="field" id="promoActive">
               <option value="true" selected>Activa</option>
               <option value="false">Inactiva</option>
             </select>
           </div>
         </div>
-        <div class="formrow"><label>Términos y condiciones (Terms)</label><textarea class="field" id="promoTerms" rows="5" placeholder="Escribe cada condición en una línea diferente."></textarea></div>
-        <button class="btn green" type="submit" style="margin-top:10px;width:100%">Guardar promoción en Supabase</button>
+
+        <label class="form-lbl" style="margin-top:14px">Términos y condiciones frecuentes (Selecciona los que apliquen)</label>
+        <div class="terms-box">
+          ${checklistHTML}
+        </div>
+
+        <div class="g2">
+          <div>
+            <label class="form-lbl">Condición especial 1 (Opcional)</label>
+            <input class="field" id="promoCustomTerm1" maxlength="180" placeholder="Ej. Válido de lunes a jueves de 12h00 a 16h00.">
+          </div>
+          <div>
+            <label class="form-lbl">Condición especial 2 (Opcional)</label>
+            <input class="field" id="promoCustomTerm2" maxlength="180" placeholder="Ej. No incluye bebidas ni postres.">
+          </div>
+        </div>
+
+        <button class="btn gr" type="submit" style="margin-top:16px">Guardar promoción</button>
       </form>
     `;
 
-    (async () => {
-      let nextId = 'p1';
-      if (_supabase) {
-        try {
-          const { data } = await _supabase.from('promotions').select('id');
-          const maxNum = (data || []).reduce((max, p) => {
-            const match = (p.id || '').match(/^p(\d+)$/i);
-            return match ? Math.max(max, parseInt(match[1], 10)) : max;
-          }, 0);
-          nextId = 'p' + (maxNum + 1);
-        } catch (err) {}
-      }
-      const idField = document.getElementById('promoId');
-      if (idField) idField.value = nextId;
-    })();
+    let nextId = 'p1';
+    const maxNum = (offers || []).reduce((max, p) => {
+      const match = String(p.id || '').match(/^p(\d+)$/i);
+      return match ? Math.max(max, parseInt(match[1], 10)) : max;
+    }, 0);
+    nextId = 'p' + (maxNum + 1);
+    const idField = $('#promoId');
+    if(idField) idField.value = nextId;
   }
 }
 
 function openAdminMerchantModal(reqId, name, address) {
-  document.getElementById('editReqId').value = reqId;
-  document.getElementById('editMerchId').value = 'm_' + Math.floor(Math.random()*1000);
-  document.getElementById('editMerchName').value = name;
-  document.getElementById('editMerchUser').value = name.toLowerCase().replace(/\s+/g,'');
-  document.getElementById('editMerchPass').value = 'comercio123';
-  document.getElementById('editMerchBranch').value = address || 'Quito';
-  document.getElementById('adminMerchantEditModal').classList.add('show');
+  $('#editReqId').value = reqId;
+  $('#editMerchId').value = 'm_' + Math.floor(Math.random() * 1000);
+  $('#editMerchName').value = name;
+  $('#editMerchUser').value = name.toLowerCase().replace(/\s+/g, '');
+  $('#editMerchPass').value = 'comercio123';
+  $('#editMerchBranch').value = address || 'Quito';
+  $('#adminMerchantEditModal').classList.add('show');
 }
-function closeAdminMerchantModal() { document.getElementById('adminMerchantEditModal').classList.remove('show'); }
+function closeAdminMerchantModal() { $('#adminMerchantEditModal').classList.remove('show'); }
 
 async function saveMerchantFromAdmin(e) {
   e.preventDefault();
-  const reqId = document.getElementById('editReqId').value;
+  const reqId = $('#editReqId').value;
   const newMerch = {
-    id: document.getElementById('editMerchId').value.trim(),
-    name: document.getElementById('editMerchName').value.trim(),
-    username: document.getElementById('editMerchUser').value.trim(),
-    password: document.getElementById('editMerchPass').value,
-    branch: document.getElementById('editMerchBranch').value.trim(),
-    lat: parseFloat(document.getElementById('editMerchLat').value),
-    lng: parseFloat(document.getElementById('editMerchLng').value)
+    id: $('#editMerchId').value.trim(),
+    name: $('#editMerchName').value.trim(),
+    username: $('#editMerchUser').value.trim(),
+    password: $('#editMerchPass').value,
+    branch: $('#editMerchBranch').value.trim(),
+    lat: parseFloat($('#editMerchLat').value),
+    lng: parseFloat($('#editMerchLng').value)
   };
 
-  if(_supabase) {
+  if(db) {
     try {
-      await _supabase.from('merchants').insert([newMerch]);
-      if(reqId) await _supabase.from('merchant_requests').update({ status: 'APROBADO' }).eq('id', reqId);
-    } catch(e) {}
+      await db.from('merchants').insert([newMerch]);
+      if(reqId) await db.from('merchant_requests').update({ status: 'APROBADO' }).eq('id', reqId);
+    } catch(err) {
+      toast('No se pudo guardar el comercio.');
+      return;
+    }
   }
   closeAdminMerchantModal();
   toast('Comercio aprobado y registrado con éxito');
@@ -606,20 +1019,20 @@ async function saveMerchantFromAdmin(e) {
 
 async function adminCreateMerchantDirect(event) {
   event.preventDefault();
+  if(!db) return toast('Sin conexión con la base de datos.');
   const newMerchant = {
-    id: document.getElementById('directMerchId').value,
-    name: document.getElementById('directMerchName').value.trim(),
-    username: document.getElementById('directMerchUser').value.trim().toLowerCase(),
-    password: document.getElementById('directMerchPass').value,
-    branch: document.getElementById('directMerchBranch').value.trim(),
-    category: document.getElementById('directMerchCategory').value,
-    address: document.getElementById('directMerchAddress').value.trim(),
-    lat: parseFloat(document.getElementById('directMerchLat').value),
-    lng: parseFloat(document.getElementById('directMerchLng').value)
+    id: $('#directMerchId').value,
+    name: $('#directMerchName').value.trim(),
+    username: $('#directMerchUser').value.trim().toLowerCase(),
+    password: $('#directMerchPass').value,
+    branch: $('#directMerchBranch').value.trim(),
+    category: $('#directMerchCategory').value,
+    address: $('#directMerchAddress').value.trim(),
+    lat: parseFloat($('#directMerchLat').value),
+    lng: parseFloat($('#directMerchLng').value)
   };
-  if (!_supabase) return;
-  const { error } = await _supabase.from('merchants').insert([newMerchant]);
-  if (error) {
+  const { error } = await db.from('merchants').insert([newMerchant]);
+  if(error) {
     toast('Error al guardar el comercio: ' + error.message);
   } else {
     toast('¡Comercio creado con éxito!');
@@ -628,56 +1041,73 @@ async function adminCreateMerchantDirect(event) {
 }
 
 async function approveClientPayment(email){
-  if(_supabase) { try { await _supabase.from('users').update({ status: 'activo' }).eq('email', email); } catch(e) {} }
+  if(db) {
+    try {
+      await db.from('users').update({ status: 'activo' }).eq('email', email);
+    } catch(e) {
+      toast('No se pudo aprobar el pago.');
+      return;
+    }
+  }
   toast('¡Pago aprobado y cuenta activada!');
   renderAdmin('clientPayments');
 }
 
 function fillPromotionMerchantData() {
-  const select = document.getElementById('promoMerchantSelect');
+  const select = $('#promoMerchantSelect');
   const option = select.options[select.selectedIndex];
-  if (!option || !option.value) return;
-  document.getElementById('promoMerchantId').value = option.value;
-  document.getElementById('promoShop').value = option.dataset.name || '';
-  document.getElementById('promoBranch').value = option.dataset.branch || '';
-  document.getElementById('promoCategory').value = option.dataset.category || '';
+  if(!option || !option.value) return;
+  $('#promoMerchantId').value = option.value;
+  $('#promoShop').value = option.dataset.name || '';
+  $('#promoBranch').value = option.dataset.branch || '';
+  $('#promoCategory').value = option.dataset.category || '';
 }
 
 async function adminCreatePromotion(event) {
   event.preventDefault();
-  if (!_supabase) return;
-  const promotionId = document.getElementById('promoId').value;
-  const merchantId = document.getElementById('promoMerchantId').value;
-  const terms = document.getElementById('promoTerms').value.split('\n').map(t => t.trim()).filter(t => t.length > 0);
+  if(!db) return toast('Sin conexión con la base de datos.');
+
+  const promotionId = $('#promoId').value;
+  const merchantId = $('#promoMerchantId').value;
+
+  const checkedTerms = Array.from(document.querySelectorAll('input[name="promoTermChk"]:checked'))
+    .map(cb => cb.value.trim())
+    .filter(Boolean);
+  const custom1 = ($('#promoCustomTerm1')?.value || '').trim();
+  const custom2 = ($('#promoCustomTerm2')?.value || '').trim();
+  if(custom1) checkedTerms.push(custom1);
+  if(custom2) checkedTerms.push(custom2);
+
+  const finalTerms = checkedTerms.length ? checkedTerms : [DEFAULT_TERMS[0]];
 
   const newPromotion = {
     id: promotionId,
     merchant_id: merchantId,
-    shop: document.getElementById('promoShop').value,
-    branch: document.getElementById('promoBranch').value || null,
-    category: document.getElementById('promoCategory').value || null,
-    discount: document.getElementById('promoDiscount').value.trim(),
-    offer: document.getElementById('promoOffer').value.trim(),
-    image: document.getElementById('promoImage').value.trim(),
-    rating: document.getElementById('promoRating').value ? parseFloat(document.getElementById('promoRating').value) : null,
-    expires: document.getElementById('promoExpires').value.trim() || null,
-    description: document.getElementById('promoDescription').value.trim() || null,
-    expires_iso: document.getElementById('promoExpiresISO').value,
-    active: document.getElementById('promoActive').value === 'true',
-    valid_at: document.getElementById('promoValidAt').value.trim() || null,
-    terms: terms
+    shop: $('#promoShop').value,
+    branch: $('#promoBranch').value || null,
+    category: $('#promoCategory').value || null,
+    discount: $('#promoDiscount').value.trim(),
+    offer: $('#promoOffer').value.trim(),
+    image: $('#promoImage').value.trim(),
+    rating: $('#promoRating').value ? parseFloat($('#promoRating').value) : null,
+    expires: $('#promoExpires').value.trim() || null,
+    description: $('#promoDescription').value.trim() || null,
+    expires_iso: $('#promoExpiresISO').value,
+    active: $('#promoActive').value === 'true',
+    valid_at: $('#promoValidAt').value.trim() || null,
+    terms: finalTerms
   };
 
-  const { error } = await _supabase.from('promotions').insert([newPromotion]);
-  if (error) {
-    toast('Error al guardar: ' + error.message);
+  const { error } = await db.from('promotions').insert([newPromotion]);
+  if(error) {
+    toast('Error al guardar la promoción: ' + error.message);
     return;
   }
   toast('¡Promoción creada correctamente!');
   renderAdmin('addPromotion');
 }
 
-function adminTab(tab,b){renderAdmin(tab)}
+function adminTab(tab){ renderAdmin(tab); }
 </script>
 </body>
 </html>
