@@ -327,6 +327,42 @@ th{color:#7c6858;background:#fff8f1;font-size:10px;text-transform:uppercase;lett
   z-index:50;font-size:12px;display:none;max-width:90vw;text-align:center;
   box-shadow:0 8px 24px #0004;
 }
+
+/* ====== TAREAS (adaptado al estilo Cuponeraff Admin) ====== */
+.tk-wrap{display:grid;gap:12px}
+.tk-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tk-fila{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tk-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.tk-kpi,.tk-panel{background:#fff;border:1px solid #f4eadf;border-radius:18px;padding:14px 15px;box-shadow:var(--sh)}
+.tk-kpi b{display:block;font-size:24px;font-weight:900;color:var(--ink)}
+.tk-kpi small{color:var(--mu);font-size:11.5px;font-weight:700}
+.tk-paneles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.tk-barra{display:grid;grid-template-columns:84px 1fr 28px;gap:8px;align-items:center;margin:6px 0;font-size:12px}
+.tk-barra div{background:#fff3e8;border-radius:99px;height:10px;overflow:hidden}
+.tk-barra i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--o2),var(--o))}
+.tk-prox{display:flex;justify-content:space-between;gap:8px;width:100%;border:0;border-bottom:1px solid var(--ln);background:none;text-align:left;padding:7px 0;font-size:12px}
+.tk-prox:last-child{border-bottom:0}
+.tk-filtros{display:grid;grid-template-columns:2fr repeat(4,1fr) auto;gap:8px;margin:4px 0}
+.tk-tablero{display:grid;grid-template-columns:repeat(4,minmax(220px,1fr));gap:10px;overflow-x:auto;padding-bottom:6px}
+.tk-col{background:#f7f1ec;border:1px solid var(--ln);border-radius:18px;padding:10px;min-height:220px}
+.tk-col.sobre{outline:2px dashed var(--o)}
+.tk-col h3{display:flex;justify-content:space-between;margin:2px 4px 10px;font-size:13.5px}
+.tk-t{background:#fff;border:1px solid #f4eadf;border-left:4px solid var(--o);border-radius:14px;padding:10px 11px;margin-bottom:8px;cursor:grab;box-shadow:0 4px 12px #7a3a120d}
+.tk-t h4{margin:6px 0;font-size:13.5px}
+.tk-t h4 button{border:0;padding:0;background:none;font-weight:800;text-align:left;color:var(--ink)}
+.tk-t select{margin-top:8px;padding:5px 8px;font-size:12px;border:1.5px solid var(--ln);border-radius:10px;background:#fffdfb;width:100%}
+.tk-chip{display:inline-block;border-radius:99px;padding:2px 8px;font-size:11px;font-weight:700;background:#fff1e6;color:var(--od);margin-right:4px}
+.tk-vencida{color:var(--rd);font-weight:700}.tk-pronto{color:#a16207;font-weight:700}.tk-ok{color:var(--gr);font-weight:700}
+.tk-tabla{overflow-x:auto;background:#fff;border:1px solid var(--ln);border-radius:18px}
+.tk-tabla table{min-width:760px}
+.tk-tabla td button{border:0;background:none;padding:0;text-align:left;font-weight:700;color:var(--ink)}
+dialog.tk-dlg{border:1px solid var(--ln);border-radius:22px;padding:20px;width:min(560px,94vw);box-shadow:0 20px 60px #0004;background:#fff;color:var(--ink)}
+dialog.tk-dlg::backdrop{background:#1d120a80}
+dialog.tk-dlg label{display:block;font-size:11.5px;font-weight:800;color:#4a413b;margin-bottom:10px}
+dialog.tk-dlg label input,dialog.tk-dlg label select,dialog.tk-dlg label textarea{margin-top:4px;font-size:13.5px;color:var(--ink);border:1.5px solid var(--ln);border-radius:12px;padding:8px 10px;width:100%;background:#fffdfb}
+.tk-dos{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+#tkError{color:var(--rd);font-weight:700;font-size:12px;margin:0 0 8px}
+@media(max-width:800px){.tk-filtros{grid-template-columns:1fr 1fr}.tk-filtros input{grid-column:1/-1}}
 </style>
 </head>
 <body>
@@ -396,6 +432,7 @@ th{color:#7c6858;background:#fff8f1;font-size:10px;text-transform:uppercase;lett
 
       <div class="tabs">
         <button class="chip on" onclick="adminTab('summary',this)">📊 Resumen General</button>
+        <button class="chip" onclick="adminTab('tasks',this)">✅ Tareas</button>
         <button class="chip" onclick="adminTab('addPromotion',this)">🏷️ Agregar Promoción</button>
         <button class="chip" onclick="adminTab('merchants',this)">🏪 Comercios</button>
         <button class="chip" onclick="adminTab('createMerchant',this)">➕ Crear Comercio</button>
@@ -409,6 +446,36 @@ th{color:#7c6858;background:#fff8f1;font-size:10px;text-transform:uppercase;lett
     </div>
   </section>
 </main>
+
+<!-- DIÁLOGOS DE TAREAS (textos intactos) -->
+<dialog id="dlg" class="tk-dlg">
+  <h2 id="dTitulo"></h2>
+  <label>Descripción corta *<input id="titulo" maxlength="90"></label>
+  <label>Descripción larga<textarea id="detalle" rows="4"></textarea></label>
+  <div class="tk-dos">
+    <label>Responsable<select id="resp"></select></label>
+    <label>Tipo (enfoque)<select id="tipo"></select></label>
+    <label>Estado<select id="estado"></select></label>
+    <label>Prioridad<select id="prio"><option>Alta</option><option>Media</option><option>Baja</option></select></label>
+    <label>Fecha de creación (automática)<input id="creada" type="date" disabled></label>
+    <label>Finalización posible<input id="estimada" type="date"></label>
+    <label>Fecha máxima *<input id="maxima" type="date"></label>
+  </div>
+  <p id="tkError" role="alert"></p>
+  <div class="tk-fila" style="justify-content:flex-end">
+    <button type="button" class="btn sm red" id="bBorrar" style="margin-right:auto">Eliminar</button>
+    <button type="button" class="btn sm sec" id="bCancelar">Cancelar</button>
+    <button type="button" class="btn sm" id="bGuardar">Guardar</button>
+  </div>
+</dialog>
+
+<dialog id="dLogin" class="tk-dlg">
+  <h2>Acceso de los dueños</h2>
+  <label>Correo<input id="correo" type="email" autocomplete="username"></label>
+  <label>Contraseña<input id="clave" type="password" autocomplete="current-password"></label>
+  <p id="errLogin" role="alert" class="tk-vencida"></p>
+  <div class="tk-fila" style="justify-content:flex-end"><button type="button" class="btn sm" id="bEntrar">Entrar</button></div>
+</dialog>
 
 <!-- MODAL EDICIÓN Y REGISTRO DE COMERCIO -->
 <div class="modalback" id="adminMerchantEditModal" onclick="if(event.target===this)closeAdminMerchantModal()">
@@ -451,6 +518,7 @@ const db = (window.supabase && SB_URL && SB_KEY)
 const ADMIN_CRED = Object.freeze({ user: 'admin', pass: 'admin' });
 let currentUser = null;
 let offers = [];
+let activeAdminTab = 'summary';
 
 // Detección de dispositivo y modo PWA para adaptar la vista (App en celular/PWA vs Escritorio completo en PC)
 function applyDeviceLayoutMode() {
@@ -472,7 +540,8 @@ const DEFAULT_TERMS = [
 ];
 
 const $ = s => document.querySelector(s);
-function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const tkById = id => document.getElementById(id);
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c])); }
 function toast(t){
   const x = $('#toast');
   if(!x) return;
@@ -779,7 +848,263 @@ function adminSummaryHTML(coupons, events, merchants, users){
   `;
 }
 
+// ====== MÓDULO DE TAREAS (integrado con Supabase "tareas" + fallback local) ======
+const ESTADOS = ["Backlog","Iniciado","Avanzado","Terminado"];
+const CLAVE = "cuponeraff-tareas-v1";
+const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+const hoy = () => iso(new Date());
+const dias = f => Math.round((new Date(f+"T00:00")-new Date(hoy()+"T00:00"))/864e5);
+const corta = f => f ? new Date(f+"T00:00").toLocaleDateString("es-EC",{day:"numeric",month:"short"}) : "—";
+const RESPONSABLES = ["Luis","Angy"];
+const TIPOS = ["Cliente","Comercio","App"];
+const CAMPOS = ["titulo","detalle","resp","tipo","estado","prio","creada","estimada","maxima","terminada"];
+const fila = t => Object.fromEntries(CAMPOS.map(k => [k, k==="estimada"||k==="terminada" ? (t[k]||null) : t[k]]));
+
+let tkDatos = { tareas: [] };
+let tkVista = "tablero", tkActual = null, tkLoadedOnce = false;
+let tkFilters = { q:"", resp:"", tipo:"", estado:"", fecha:"" };
+try{ const g = JSON.parse(localStorage.getItem(CLAVE)); if(g && Array.isArray(g.tareas)) tkDatos = g; }catch(e){}
+const tkGuardarLocal = () => { try{ localStorage.setItem(CLAVE, JSON.stringify(tkDatos)); }catch(e){} };
+
+const tkAbierta = t => t.estado !== "Terminado";
+const tkVencida = t => tkAbierta(t) && dias(t.maxima) < 0;
+const tkPronto = t => tkAbierta(t) && dias(t.maxima) >= 0 && dias(t.maxima) <= 7;
+const tkOpciones = (lista, sel, todos) => (todos ? '<option value="">'+todos+'</option>' : "") + lista.map(v => '<option value="'+esc(v)+'"'+(v===sel?" selected":"")+'>'+esc(v)+'</option>').join("");
+const tkConActual = (lista, campo) => [...new Set([...lista, ...tkDatos.tareas.map(t => t[campo]).filter(Boolean)])];
+
+function tkPlazo(t){
+  if(!tkAbierta(t)) return '<span class="tk-ok">Terminada'+(t.terminada?' '+corta(t.terminada):'')+'</span>';
+  const d = dias(t.maxima);
+  const txt = d < 0 ? "Vencida hace "+(-d)+" d" : d === 0 ? "Vence hoy" : "Vence en "+d+" d";
+  return '<span class="'+(d<0?"tk-vencida":d<=7?"tk-pronto":"sub")+'">'+txt+'</span>';
+}
+
+function tkAviso(msg){
+  const el = tkById("tkAviso");
+  if(el) el.textContent = msg || "";
+}
+
+async function tkCargar(force){
+  if(!db) return;
+  if(tkLoadedOnce && !force) return;
+  const a = await db.from("tareas").select("*");
+  if(a.error){
+    tkAviso("No se pudo cargar: " + a.error.message);
+    return;
+  }
+  tkDatos.tareas = (a.data || []).map(t => ({ ...t, detalle: t.detalle || "" }));
+  tkLoadedOnce = true;
+  tkAviso("");
+  if(activeAdminTab === "tasks") tkPintar();
+}
+
+async function tkEscribir(consulta){
+  const { data, error } = await consulta.select();
+  if(error || !data || !data.length){
+    tkAviso("No se guardó: " + (error ? error.message : "tu usuario no tiene permiso."));
+    return null;
+  }
+  tkAviso("");
+  return data[0];
+}
+
+function tkFiltradas(){
+  const q = tkFilters.q.toLowerCase(), r = tkFilters.resp, tp = tkFilters.tipo, e = tkFilters.estado, f = tkFilters.fecha;
+  return tkDatos.tareas.filter(t =>
+    (!q || (t.titulo+" "+(t.detalle||"")).toLowerCase().includes(q)) &&
+    (!r || t.resp === r) &&
+    (!tp || t.tipo === tp) &&
+    (!e || t.estado === e) &&
+    (!f || (f==="vencida"&&tkVencida(t)) || (f==="pronto"&&tkPronto(t)) || (f==="mes"&&tkAbierta(t)&&String(t.maxima||"").slice(0,7)===hoy().slice(0,7)))
+  ).sort((a,b) => String(a.maxima||"").localeCompare(String(b.maxima||"")));
+}
+
+const tkBarras = pares => {
+  const m = Math.max(1, ...pares.map(p => p[1]));
+  return pares.map(([n,v]) => '<div class="tk-barra"><span>'+esc(n)+'</span><div><i style="width:'+(v/m*100)+'%"></i></div><b>'+v+'</b></div>').join("");
+};
+
+function tasksHTML(){
+  const hoyTxt = "Hoy: " + new Date().toLocaleDateString("es-EC",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  return `
+    <div class="tk-wrap" id="tkRoot">
+      <div class="tk-head">
+        <div>
+          <h2>Cuponeraff · Tareas</h2>
+          <div class="sub">${esc(hoyTxt)}</div>
+        </div>
+        <div class="tk-fila">
+          <button type="button" class="btn sm sec" onclick="tkCargar(true)">↻ Sincronizar</button>
+          <button type="button" class="btn sm" id="bNueva">+ Nueva tarea</button>
+        </div>
+      </div>
+      <p id="tkAviso" class="sub" role="status"></p>
+      <section class="tk-kpis" id="kpis"></section>
+      <section class="tk-paneles">
+        <div class="tk-panel"><h3>Tareas por estado</h3><div id="gEstado"></div></div>
+        <div class="tk-panel"><h3>Pendientes por responsable</h3><div id="gResp"></div></div>
+        <div class="tk-panel"><h3>Vencidas y próximas 7 días</h3><div id="proximas"></div></div>
+      </section>
+      <div class="tk-filtros">
+        <input class="field" id="fTexto" type="search" placeholder="Buscar tarea…" aria-label="Buscar">
+        <select class="field" id="fResp" aria-label="Responsable"></select>
+        <select class="field" id="fTipo" aria-label="Tipo"></select>
+        <select class="field" id="fEstado" aria-label="Estado"></select>
+        <select class="field" id="fFecha" aria-label="Fecha máxima">
+          <option value="">Cualquier fecha</option><option value="vencida">Vencidas</option>
+          <option value="pronto">Vencen en 7 días</option><option value="mes">Vencen este mes</option>
+        </select>
+        <button type="button" class="btn sm sec" id="bLimpiar">Limpiar</button>
+      </div>
+      <div class="tk-fila">
+        <button type="button" class="btn sm" id="vTablero">Tablero</button>
+        <button type="button" class="btn sm sec" id="vLista">Lista</button>
+      </div>
+      <section class="tk-tablero" id="tablero"></section>
+      <section class="tk-tabla" id="lista" hidden></section>
+    </div>
+  `;
+}
+
+function tkPintar(){
+  if(!tkById("kpis")) return;
+  tkById("fResp").innerHTML = tkOpciones(tkConActual(RESPONSABLES,"resp"), tkFilters.resp, "Todos los responsables");
+  tkById("fTipo").innerHTML = tkOpciones(tkConActual(TIPOS,"tipo"), tkFilters.tipo, "Todos los tipos");
+  tkById("fEstado").innerHTML = tkOpciones(ESTADOS, tkFilters.estado, "Todos los estados");
+  tkById("fTexto").value = tkFilters.q;
+  tkById("fFecha").value = tkFilters.fecha;
+
+  const L = tkFiltradas(), n = L.length, hechas = L.filter(t => !tkAbierta(t)).length;
+  tkById("kpis").innerHTML = [
+    ["Pendientes", n - hechas, ""],
+    ["Vencidas", L.filter(tkVencida).length, "tk-vencida"],
+    ["Vencen en 7 días", L.filter(tkPronto).length, "tk-pronto"],
+    ["Avance", (n ? Math.round(hechas / n * 100) : 0) + "%", "tk-ok"]
+  ].map(k => '<div class="tk-kpi"><small>'+k[0]+'</small><b class="'+k[2]+'">'+k[1]+'</b></div>').join("");
+
+  tkById("gEstado").innerHTML = tkBarras(ESTADOS.map(e => [e, L.filter(t => t.estado === e).length]));
+  tkById("gResp").innerHTML = tkBarras(tkConActual(RESPONSABLES,"resp").map(r => [r, L.filter(t => t.resp === r && tkAbierta(t)).length]));
+  tkById("proximas").innerHTML = L.filter(t => tkVencida(t) || tkPronto(t)).slice(0,5)
+    .map(t => '<button type="button" class="tk-prox" data-id="'+esc(t.id)+'"><span>'+esc(t.titulo)+' <span class="sub">· '+esc(t.resp)+'</span></span>'+tkPlazo(t)+'</button>').join("")
+    || '<p class="sub">Nada urgente con estos filtros.</p>';
+
+  tkById("tablero").innerHTML = ESTADOS.map(e => {
+    const c = L.filter(t => t.estado === e);
+    return '<div class="tk-col" data-estado="'+e+'"><h3>'+e+'<span class="sub">'+c.length+'</span></h3>' + c.map(t =>
+      '<article class="tk-t" draggable="true" data-id="'+esc(t.id)+'"><span class="tk-chip">'+esc(t.tipo)+'</span><span class="tk-chip">'+esc(t.prio)+'</span><h4><button type="button" data-id="'+esc(t.id)+'">'+esc(t.titulo)+'</button></h4><div class="sub">'+esc(t.resp)+' · creada '+corta(t.creada)+'<br>Posible '+corta(t.estimada)+' · Máxima '+corta(t.maxima)+'</div>'+tkPlazo(t)+
+      '<select data-mover="'+esc(t.id)+'" aria-label="Cambiar estado">'+tkOpciones(ESTADOS,t.estado)+'</select></article>'
+    ).join("") + '</div>';
+  }).join("");
+
+  tkById("lista").innerHTML = '<table><thead><tr><th>Tarea</th><th>Responsable</th><th>Tipo</th><th>Estado</th><th>Prioridad</th><th>Creada</th><th>Posible</th><th>Máxima</th><th>Plazo</th></tr></thead><tbody>' +
+    L.map(t => '<tr><td><button type="button" data-id="'+esc(t.id)+'">'+esc(t.titulo)+'</button></td><td>'+esc(t.resp)+'</td><td>'+esc(t.tipo)+'</td><td>'+esc(t.estado)+'</td><td>'+esc(t.prio)+'</td><td>'+corta(t.creada)+'</td><td>'+corta(t.estimada)+'</td><td>'+corta(t.maxima)+'</td><td>'+tkPlazo(t)+'</td></tr>').join("") +
+    '</tbody></table>';
+
+  tkById("tablero").hidden = tkVista !== "tablero";
+  tkById("lista").hidden = tkVista !== "lista";
+  tkById("vTablero").className = tkVista === "tablero" ? "btn sm" : "btn sm sec";
+  tkById("vLista").className = tkVista === "lista" ? "btn sm" : "btn sm sec";
+}
+
+async function tkMover(id, estado){
+  const t = tkDatos.tareas.find(x => String(x.id) === String(id));
+  if(!t || t.estado === estado) return;
+  const cambio = { estado, terminada: estado === "Terminado" ? hoy() : null };
+  if(db && !await tkEscribir(db.from("tareas").update(cambio).eq("id", id))){ tkPintar(); return; }
+  Object.assign(t, cambio);
+  tkGuardarLocal();
+  tkPintar();
+}
+
+function tkAbrir(id){
+  tkActual = id ? tkDatos.tareas.find(t => String(t.id) === String(id)) || null : null;
+  const t = tkActual || { titulo:"", detalle:"", resp:RESPONSABLES[0], tipo:TIPOS[0], estado:"Backlog", prio:"Media", creada:hoy(), estimada:"", maxima:"" };
+  tkById("dTitulo").textContent = tkActual ? "Editar tarea" : "Nueva tarea";
+  tkById("resp").innerHTML = tkOpciones(tkConActual(RESPONSABLES,"resp"), t.resp);
+  tkById("tipo").innerHTML = tkOpciones(tkConActual(TIPOS,"tipo"), t.tipo);
+  tkById("estado").innerHTML = tkOpciones(ESTADOS, t.estado);
+  ["titulo","detalle","prio","creada","estimada","maxima"].forEach(k => tkById(k).value = t[k] || "");
+  tkById("tkError").textContent = "";
+  tkById("bBorrar").hidden = !tkActual;
+  tkById("bBorrar").textContent = "Eliminar";
+  tkById("dlg").showModal();
+}
+
+function bindTaskEvents(){
+  const root = tkById("tkRoot");
+  if(!root) return;
+  tkById("bNueva").onclick = () => tkAbrir(null);
+  tkById("bLimpiar").onclick = () => { tkFilters = { q:"", resp:"", tipo:"", estado:"", fecha:"" }; tkPintar(); };
+  tkById("fTexto").oninput = e => { tkFilters.q = e.target.value; tkPintar(); };
+  tkById("fResp").onchange = e => { tkFilters.resp = e.target.value; tkPintar(); };
+  tkById("fTipo").onchange = e => { tkFilters.tipo = e.target.value; tkPintar(); };
+  tkById("fEstado").onchange = e => { tkFilters.estado = e.target.value; tkPintar(); };
+  tkById("fFecha").onchange = e => { tkFilters.fecha = e.target.value; tkPintar(); };
+  tkById("vTablero").onclick = () => { tkVista = "tablero"; tkPintar(); };
+  tkById("vLista").onclick = () => { tkVista = "lista"; tkPintar(); };
+
+  root.addEventListener("click", e => {
+    const b = e.target.closest("button[data-id]");
+    if(b) tkAbrir(b.dataset.id);
+  });
+  const tabEl = tkById("tablero");
+  tabEl.addEventListener("change", e => {
+    if(e.target.dataset.mover) tkMover(e.target.dataset.mover, e.target.value);
+  });
+  tabEl.addEventListener("dragstart", e => {
+    const c = e.target.closest(".tk-t");
+    if(c) e.dataTransfer.setData("text/plain", c.dataset.id);
+  });
+  tabEl.addEventListener("dragover", e => {
+    const c = e.target.closest(".tk-col");
+    if(c){ e.preventDefault(); c.classList.add("sobre"); }
+  });
+  tabEl.addEventListener("dragleave", e => {
+    const c = e.target.closest(".tk-col");
+    if(c && !c.contains(e.relatedTarget)) c.classList.remove("sobre");
+  });
+  tabEl.addEventListener("drop", e => {
+    e.preventDefault();
+    const c = e.target.closest(".tk-col");
+    if(c){ c.classList.remove("sobre"); tkMover(e.dataTransfer.getData("text/plain"), c.dataset.estado); }
+  });
+}
+
+tkById("bCancelar").onclick = () => tkById("dlg").close();
+tkById("bGuardar").onclick = async () => {
+  const v = {};
+  ["titulo","detalle","resp","tipo","estado","prio","creada","estimada","maxima"].forEach(k => v[k] = tkById(k).value.trim());
+  if(!v.titulo || !v.maxima){ tkById("tkError").textContent = "Falta la descripción corta o la fecha máxima."; return; }
+  if(v.estimada && v.estimada > v.maxima){ tkById("tkError").textContent = "La fecha posible no puede pasar de la fecha máxima."; return; }
+  v.terminada = v.estado === "Terminado" ? (tkActual && tkActual.terminada || hoy()) : null;
+  let nueva = { id: tkActual ? tkActual.id : "t"+Date.now(), ...v };
+  if(db){
+    tkById("bGuardar").disabled = true;
+    nueva = await tkEscribir(tkActual ? db.from("tareas").update(fila(v)).eq("id", tkActual.id) : db.from("tareas").insert(fila(v)));
+    tkById("bGuardar").disabled = false;
+    if(!nueva){ tkById("tkError").textContent = tkById("tkAviso")?.textContent || "No se pudo guardar."; return; }
+    nueva.detalle = nueva.detalle || "";
+  }
+  if(tkActual) Object.assign(tkActual, nueva);
+  else tkDatos.tareas.push(nueva);
+  tkGuardarLocal();
+  tkById("dlg").close();
+  tkPintar();
+};
+tkById("bBorrar").onclick = async e => {
+  if(e.target.textContent === "Eliminar"){ e.target.textContent = "Confirmar eliminación"; return; }
+  if(db && !await tkEscribir(db.from("tareas").delete().eq("id", tkActual.id))){
+    tkById("tkError").textContent = tkById("tkAviso")?.textContent || "No se pudo eliminar.";
+    return;
+  }
+  tkDatos.tareas = tkDatos.tareas.filter(t => t !== tkActual);
+  tkGuardarLocal();
+  tkById("dlg").close();
+  tkPintar();
+};
+
 async function renderAdmin(tab){
+  activeAdminTab = tab;
   let coupons = [], events = [], merchantRequests = [], merchants = [], users = [];
   if(db) {
     try {
@@ -793,8 +1118,8 @@ async function renderAdmin(tab){
   }
 
   const tabMap = {
-    summary: 0, addPromotion: 1, merchants: 2, createMerchant: 3,
-    requests: 4, clientPayments: 5, coupons: 6, scans: 7
+    summary: 0, tasks: 1, addPromotion: 2, merchants: 3, createMerchant: 4,
+    requests: 5, clientPayments: 6, coupons: 7, scans: 8
   };
   document.querySelectorAll('#adminView .tabs .chip').forEach((b, idx) => {
     b.classList.toggle('on', idx === tabMap[tab]);
@@ -805,6 +1130,11 @@ async function renderAdmin(tab){
 
   if(tab === 'summary'){
     el.innerHTML = adminSummaryHTML(coupons, events, merchants, users);
+  } else if(tab === 'tasks'){
+    el.innerHTML = tasksHTML();
+    bindTaskEvents();
+    tkPintar();
+    tkCargar(false);
   } else if(tab === 'scans'){
     el.innerHTML = '<h2>Registro global de lecturas</h2><p class="sub">Historial de validaciones y canjes en comercios.</p><div class="tablewrap"><table><thead><tr><th>Fecha Ecuador</th><th>Comercio</th><th>Cuenta</th><th>Resultado</th></tr></thead><tbody>' +
       (events.length ? events.map(x => `<tr><td>${formatEcuadorDate(x.at)}</td><td>${esc(x.merchant)}</td><td>${esc(x.actor)}</td><td>${translateResult(x.result)}</td></tr>`).join('') : '<tr><td colspan="4" style="text-align:center">Sin registros.</td></tr>') +
