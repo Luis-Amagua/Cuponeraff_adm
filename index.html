@@ -541,7 +541,7 @@ const DEFAULT_TERMS = [
 
 const $ = s => document.querySelector(s);
 const tkById = id => document.getElementById(id);
-function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c])); }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 function toast(t){
   const x = $('#toast');
   if(!x) return;
